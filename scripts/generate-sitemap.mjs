@@ -1,6 +1,6 @@
-// postbuild step: writes dist/sitemap.xml with every static route plus
-// whatever blog posts are live in Sanity at build time.
-import { writeFile } from "node:fs/promises";
+// postbuild step: writes dist/sitemap.xml with every static route, every blog post that was
+// prerendered (the posts listed in src/lib/writing.ts) plus whatever else is live in Sanity.
+import { readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,8 +17,15 @@ const CASE_STUDY_SLUGS = [
   "competency-guardrails",
 ];
 
-// Local draft posts are not published (see src/lib/blogs.ts); only Sanity posts are listed.
-const LOCAL_BLOG_SLUGS = [];
+// Posts prerendered by the build, from dist/blog/<slug>.html.
+async function prerenderedBlogSlugs() {
+  try {
+    const files = await readdir(path.join(distDir, "blog"));
+    return files.filter((f) => f.endsWith(".html")).map((f) => f.slice(0, -5));
+  } catch {
+    return [];
+  }
+}
 
 const projectId = process.env.VITE_SANITY_PROJECT_ID ?? "oghsj01f";
 const dataset = process.env.VITE_SANITY_DATASET ?? "production";
@@ -40,8 +47,8 @@ async function fetchSanitySlugs() {
 }
 
 async function main() {
-  const sanitySlugs = await fetchSanitySlugs();
-  const blogSlugs = Array.from(new Set([...LOCAL_BLOG_SLUGS, ...sanitySlugs]));
+  const [builtSlugs, sanitySlugs] = await Promise.all([prerenderedBlogSlugs(), fetchSanitySlugs()]);
+  const blogSlugs = Array.from(new Set([...builtSlugs, ...sanitySlugs]));
 
   // /writing is only worth listing once real posts exist.
   const staticRoutes = ["/", "/case-studies", "/about", "/lab/hachi", "/lab/gist"];

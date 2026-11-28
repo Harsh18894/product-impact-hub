@@ -47,7 +47,7 @@ export const workCards: WorkCard[] = [
   {
     slug: "career-launchpad",
     title: "Career Launchpad",
-    call: "Replace a sales-led, ₹1–2 crore a month product with a ₹2,999 self-serve one.",
+    call: "Replace a sales-led, ₹2 crore a month product with a ₹2,999 self-serve one.",
     stat: { after: "1,000", label: "paid learners in 2 months" },
     facts: ["CAC down ~90%", "Activation 4 days → 10 mins", "Weekly active learners +40%"],
   },

@@ -117,11 +117,13 @@ const top = (kicker) =>
 const render = (card) => {
   if (card.kind === "name") {
     return page(`${top("Product Manager · 0→1, monetization & AI")}
-      <div class="bottom" style="display:flex;align-items:baseline">
+      <img src="${PORTRAIT}" style="position:absolute;top:130px;right:64px;width:200px;height:200px;border-radius:50%;object-fit:cover" />
+      <div class="bottom" style="font-family:Display;font-weight:800;font-size:64px;letter-spacing:-0.03em;line-height:1;color:#aaa7b4;margin-bottom:6px">Meet</div>
+      <div style="display:flex;align-items:baseline">
         <span style="font-family:Display;font-weight:800;font-size:250px;letter-spacing:-0.045em;line-height:0.8;color:#fff">Harsh</span>
-        <img src="${PORTRAIT}" style="width:166px;height:166px;border-radius:50%;object-fit:cover;margin-left:10px" />
+        <span style="display:inline-block;width:40px;height:40px;border-radius:50%;background:#6c3cff;margin-left:10px"></span>
       </div>
-      <p style="margin-top:34px;font-size:30px;line-height:1.25;max-width:30ch">I took a product that had already failed to ₹1–2 crore a month, then built the AI-led one that replaced it.</p>`);
+      <p style="margin-top:34px;font-size:30px;line-height:1.25;max-width:30ch">I took a product that had already failed once to a peak of ₹2 crore a month, then built the AI-led one that replaced it.</p>`);
   }
   if (card.kind === "about") {
     return page(`${top("About")}

@@ -24,7 +24,7 @@ export const caseStudies: CaseStudy[] = [
     context:
       "Placement Guarantee Courses (PGC) was a high-ticket, ops-heavy product line carrying a large share of company revenue. After an unfiltered admission audience degraded outcome quality, PGC was shut down. Internshala needed a new learner monetization model, and I owned building its replacement.",
     problem:
-      "We had to replace a ₹1-2 crore/month high-touch product line with something that did not depend on sales headcount or ops load to run, without simply rebuilding the same fragile model under a new name.",
+      "We had to replace a ₹2 crore/month high-touch product line with something that did not depend on sales headcount or ops load to run, without simply rebuilding the same fragile model under a new name.",
     whyHard:
       "Re-architecting monetization from high-ticket and human-delivered to low-ticket and self-serve inverts almost every assumption the old product was built on: pricing, activation, the support model, and a sales team that existed to run the old motion. None of that could be reused as-is.",
     whatIDid: [

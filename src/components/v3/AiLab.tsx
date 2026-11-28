@@ -8,6 +8,7 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
+import BundleIcon, { type BundleIconName } from "@/components/v3/BundleIcons";
 import { labProjects } from "@/lib/lab";
 import { caseStudyPath } from "@/lib/site";
 
@@ -64,17 +65,25 @@ const Shot = ({ src, alt, width, height }: { src: string; alt: string; width: nu
   );
 };
 
-// Career Launchpad has no public screenshots, so its visual is the bundle itself.
+// Career Launchpad has no public screenshots, so its visual is the bundle itself:
+// four equal tiles, each with a line drawing of what that part of the programme does.
+// None is highlighted: no single feature led.
+const bundle: { label: string; icon: BundleIconName }[] = [
+  { label: "AI mock interviews", icon: "interview" },
+  { label: "Résumé analysis", icon: "resume" },
+  { label: "Job matching", icon: "match" },
+  { label: "Project-based learning", icon: "project" },
+];
+
 const Bundle = () => (
   <div className="grid h-full min-h-[260px] grid-cols-2 gap-3 rounded-[18px] bg-v3-stage p-3">
-    {["AI mock interviews", "Résumé analysis", "Job matching", "Project-based learning"].map((label, i) => (
+    {bundle.map((tile) => (
       <div
-        key={label}
-        className={`flex items-end rounded-[14px] p-4 text-[clamp(17px,1.6vw,24px)] leading-tight tracking-[-0.02em] ${
-          i === 0 ? "bg-v3-violet text-white" : "bg-v3-card text-v3-mist"
-        }`}
+        key={tile.label}
+        className="flex flex-col justify-between gap-4 rounded-[14px] bg-v3-card p-4 text-[clamp(17px,1.6vw,24px)] leading-tight tracking-[-0.02em] text-v3-mist"
       >
-        {label}
+        <BundleIcon name={tile.icon} />
+        {tile.label}
       </div>
     ))}
   </div>

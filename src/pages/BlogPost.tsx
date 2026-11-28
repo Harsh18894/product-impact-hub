@@ -1,417 +1,218 @@
-import { ArrowLeft } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
-import {
-  Navigate,
-  useLocation,
-  useNavigate,
-  useParams,
-} from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, Navigate, useParams } from "react-router-dom";
 
-import { blogPostBySlug } from "@/lib/blogs";
-import {
-  fetchBlogPostBySlug,
-  isSanityBlogPost,
-  type BlogDetailPost,
-  type SanityPortableTextBlock,
-} from "@/lib/sanity";
 import SEO from "@/components/SEO";
 import Bye from "@/components/v3/Bye";
 import Nav from "@/components/v3/Nav";
+import PortableText from "@/components/v3/PortableText";
+import { fetchBlogPostBySlug, type SanityBlogPost } from "@/lib/sanity";
 import { HOME } from "@/lib/site";
+import { formatMonth, imageOg, imageOriginal, imageSrcSet, writingBySlug, writingPosts } from "@/lib/writing";
 
-type BlogPostLocationState = {
-  fromBlogSection?: boolean;
-};
+const focus =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-violet focus-visible:ring-offset-2";
 
-const linkMarkTypes = new Set(["link", "externalLink", "internalLink"]);
+type Status = "loading" | "ready" | "failed" | "not-found";
 
-const textWithLineBreaks = (text = "") =>
-  text.split("\n").flatMap((line, index) => [
-    index > 0 ? <br key={`br-${index}`} /> : null,
-    line,
-  ]);
+/** Grey bars where the body will be, sized like paragraphs so the page doesn't jump. */
+const BodySkeleton = () => (
+  <div aria-hidden className="flex animate-pulse flex-col gap-6">
+    {[100, 96, 88, 100, 72, 94, 100, 60].map((w, i) => (
+      <div key={i} className="flex flex-col gap-2.5">
+        <div className="h-3.5 rounded bg-v3-sheet" style={{ width: `${w}%` }} />
+        <div className="h-3.5 rounded bg-v3-sheet" style={{ width: `${Math.max(40, w - 18)}%` }} />
+        <div className="h-3.5 w-1/2 rounded bg-v3-sheet" />
+      </div>
+    ))}
+  </div>
+);
 
-const renderMarkedText = (
-  content: ReactNode,
-  mark: string,
-  block: SanityPortableTextBlock,
-  childKey: string,
-) => {
-  if (mark === "strong") {
-    return (
-      <strong key={`${childKey}-${mark}`} className="font-semibold text-foreground">
-        {content}
-      </strong>
-    );
-  }
-
-  if (mark === "em") {
-    return <em key={`${childKey}-${mark}`}>{content}</em>;
-  }
-
-  if (mark === "underline") {
-    return (
-      <span key={`${childKey}-${mark}`} className="underline underline-offset-4">
-        {content}
-      </span>
-    );
-  }
-
-  if (mark === "strike-through" || mark === "strike") {
-    return <s key={`${childKey}-${mark}`}>{content}</s>;
-  }
-
-  if (mark === "code") {
-    return (
-      <code
-        key={`${childKey}-${mark}`}
-        className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[0.9em] text-foreground"
-      >
-        {content}
-      </code>
-    );
-  }
-
-  const markDef = block.markDefs?.find((definition) => definition._key === mark);
-
-  if (markDef && linkMarkTypes.has(markDef._type) && markDef.href) {
-    const opensNewTab = markDef.blank ?? markDef.href.startsWith("http");
-
-    return (
-      <a
-        key={`${childKey}-${mark}`}
-        href={markDef.href}
-        target={opensNewTab ? "_blank" : undefined}
-        rel={opensNewTab ? "noreferrer" : undefined}
-        className="font-medium text-foreground underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent"
-      >
-        {content}
-      </a>
-    );
-  }
-
-  return <span key={`${childKey}-${mark}`}>{content}</span>;
-};
-
-const renderPortableTextChildren = (block: SanityPortableTextBlock) =>
-  block.children?.map((child) => {
-    const marks = child.marks ?? [];
-    return marks.reduce<ReactNode>(
-      (content, mark) => renderMarkedText(content, mark, block, child._key),
-      <span key={`${child._key}-text`}>{textWithLineBreaks(child.text)}</span>,
-    );
-  }) ?? null;
-
-const renderPortableTextBlock = (block: SanityPortableTextBlock, key = block._key) => {
-  if (block._type === "image" && block.url) {
-    return (
-      <figure key={key} className="my-10 space-y-3">
-        <img
-          src={block.url}
-          alt={block.alt ?? ""}
-          className="h-auto w-full rounded-lg bg-secondary object-contain"
-        />
-        {block.caption ? (
-          <figcaption className="text-sm leading-6 text-muted-foreground">
-            {block.caption}
-          </figcaption>
-        ) : null}
-      </figure>
-    );
-  }
-
-  if (block._type === "code" || block.style === "code") {
-    const code = block.code ?? block.children?.map((child) => child.text ?? "").join("") ?? "";
-
-    return (
-      <pre
-        key={key}
-        className="overflow-x-auto rounded-lg border border-border bg-secondary p-4 text-sm leading-7 text-foreground"
-      >
-        <code>{code}</code>
-      </pre>
-    );
-  }
-
-  const children = renderPortableTextChildren(block);
-
-  if (block.style === "h2") {
-    return (
-      <h2 key={key} className="pt-5 text-2xl font-semibold leading-tight text-foreground">
-        {children}
-      </h2>
-    );
-  }
-
-  if (block.style === "h3") {
-    return (
-      <h3 key={key} className="pt-3 text-xl font-semibold leading-tight text-foreground">
-        {children}
-      </h3>
-    );
-  }
-
-  if (block.style === "h1") {
-    return (
-      <h1 key={key} className="pt-5 text-3xl font-bold leading-tight text-foreground">
-        {children}
-      </h1>
-    );
-  }
-
-  if (block.style === "h4") {
-    return (
-      <h4 key={key} className="pt-2 text-lg font-semibold leading-tight text-foreground">
-        {children}
-      </h4>
-    );
-  }
-
-  if (block.style === "h5") {
-    return (
-      <h5 key={key} className="pt-1 text-base font-semibold leading-tight text-foreground">
-        {children}
-      </h5>
-    );
-  }
-
-  if (block.style === "h6") {
-    return (
-      <h6 key={key} className="pt-1 text-sm font-semibold uppercase leading-tight tracking-normal text-foreground">
-        {children}
-      </h6>
-    );
-  }
-
-  if (block.style === "blockquote") {
-    return (
-      <blockquote
-        key={key}
-        className="border-l-4 border-accent pl-5 text-lg font-medium italic leading-8 text-foreground"
-      >
-        {children}
-      </blockquote>
-    );
-  }
-
-  return <p key={key}>{children}</p>;
-};
-
-const renderPortableText = (blocks: SanityPortableTextBlock[]) => {
-  const renderedBlocks: ReactNode[] = [];
-
-  for (let index = 0; index < blocks.length; index += 1) {
-    const block = blocks[index];
-
-    if (!block.listItem) {
-      renderedBlocks.push(renderPortableTextBlock(block));
-      continue;
-    }
-
-    const listBlocks: SanityPortableTextBlock[] = [];
-    const listItem = block.listItem;
-    const level = block.level ?? 1;
-
-    while (
-      blocks[index]?.listItem === listItem &&
-      (blocks[index]?.level ?? 1) === level
-    ) {
-      listBlocks.push(blocks[index]);
-      index += 1;
-    }
-
-    index -= 1;
-
-    const ListTag = listItem === "number" ? "ol" : "ul";
-    const listClassName =
-      listItem === "number"
-        ? "list-decimal space-y-2 pl-6"
-        : "list-disc space-y-2 pl-6";
-
-    renderedBlocks.push(
-      <ListTag key={`${block._key}-list`} className={listClassName}>
-        {listBlocks.map((listBlock) => (
-          <li key={listBlock._key} className={level > 1 ? "ml-5" : undefined}>
-            {renderPortableTextChildren(listBlock)}
-          </li>
-        ))}
-      </ListTag>,
-    );
-  }
-
-  return renderedBlocks;
-};
-
+/**
+ * /blog/:slug: one post, on the same light sheet and vertical rule as the case studies.
+ * For posts listed in src/lib/writing.ts the header (title, topic, date, reading time) is in
+ * the build, so search engines and link previews see it; the body loads from Sanity.
+ * Posts published in Sanity but not listed yet still work, with the header filled in once
+ * the post loads. A dark hand-off to the next post closes the page.
+ */
 const BlogPost = () => {
-  const { slug } = useParams<{ slug: string }>();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const locationState = location.state as BlogPostLocationState | null;
-  const [post, setPost] = useState<BlogDetailPost | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "not-found">("loading");
+  const { slug = "" } = useParams<{ slug: string }>();
+  const known = writingBySlug.get(slug);
+  const [post, setPost] = useState<SanityBlogPost | null>(null);
+  const [status, setStatus] = useState<Status>("loading");
 
   useEffect(() => {
-    let isMounted = true;
-
-    if (!slug) {
-      setStatus("not-found");
-      return () => {
-        isMounted = false;
-      };
-    }
-
-    const localPost = blogPostBySlug.get(slug);
-
+    let alive = true;
+    setPost(null);
     setStatus("loading");
-
     fetchBlogPostBySlug(slug)
-      .then((sanityPost) => {
-        if (!isMounted) {
-          return;
-        }
-
-        const nextPost = sanityPost ?? localPost ?? null;
-        setPost(nextPost);
-        setStatus(nextPost ? "ready" : "not-found");
+      .then((live) => {
+        if (!alive) return;
+        setPost(live);
+        setStatus(live ? "ready" : "not-found");
       })
-      .catch(() => {
-        if (!isMounted) {
-          return;
-        }
-
-        setPost(localPost ?? null);
-        setStatus(localPost ? "ready" : "not-found");
-      });
-
+      .catch(() => alive && setStatus("failed"));
     return () => {
-      isMounted = false;
+      alive = false;
     };
   }, [slug]);
 
-  const handleBackClick = () => {
-    if (locationState?.fromBlogSection && window.history.length > 1) {
-      navigate(-1);
-      return;
-    }
+  if (status === "not-found" || (status === "failed" && !known)) return <Navigate to="/404" replace />;
 
-    navigate("/writing");
-  };
+  const title = known?.title ?? post?.title;
+  const topic = known?.topic ?? post?.category;
+  const month = known ? formatMonth(known.date) : post?.publishedAt;
+  const minutes = known ? `${known.minutes} min read` : post?.readTime;
+  const standfirst = known?.line ?? post?.excerpt;
 
-  if (status === "loading") {
-    return (
-      <main className="min-h-screen bg-background">
-        <section className="section-padding">
-          <div className="container-narrow">
-            <div className="h-4 w-20 rounded bg-secondary" />
-            <div className="mt-10 overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-              <div className="space-y-5 px-6 py-8 md:px-10 md:py-12">
-                <div className="h-12 max-w-2xl rounded bg-secondary" />
-                <div className="h-64 w-full rounded-lg bg-secondary md:h-80" />
-                <div className="h-3 w-64 rounded bg-secondary" />
-                <div className="h-20 max-w-3xl rounded bg-secondary" />
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-    );
-  }
+  // The post's summary graphic: from the build for listed posts, from Sanity otherwise.
+  const graphic = known
+    ? { src: imageOriginal(known.image), srcSet: imageSrcSet(known.image), full: imageOriginal(known.image) }
+    : post?.imageUrl
+      ? { src: `${post.imageUrl}?w=1200&auto=format&q=80`, srcSet: undefined, full: post.imageUrl }
+      : null;
 
-  if (!slug) {
-    return <Navigate to="/" replace />;
-  }
-
-  if (status === "not-found" || !post) {
-    return <Navigate to="/404" replace />;
-  }
-
-  const ogImage = isSanityBlogPost(post) && post.imageUrl ? post.imageUrl : "/og/home.png";
+  // The next post down the list (older), wrapping to the newest.
+  const at = writingPosts.findIndex((p) => p.slug === slug);
+  const next = writingPosts[(at + 1) % writingPosts.length];
 
   return (
-    <main className="min-h-screen bg-background pt-16">
-      <Nav home={HOME} solid />
+    <div className="min-h-screen bg-v3-paper font-grotesk text-v3-ink">
       <SEO
-        title={`${post.title} | Harsh Deep Singh`}
-        description={post.excerpt}
-        path={`/blog/${post.slug}`}
-        image={ogImage}
+        title={`${title ?? "Writing"} | Harsh Deep Singh`}
+        description={standfirst ?? "A post by Harsh Deep Singh, product manager."}
+        path={`/blog/${slug}`}
+        image={known ? imageOg(known.image) : "/og/home.png"}
         type="article"
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "Article",
-          headline: post.title,
-          description: post.excerpt,
-          datePublished: post.publishedAt,
-          author: { "@type": "Person", name: "Harsh Deep Singh" },
-        }}
+        jsonLd={
+          title
+            ? {
+                "@context": "https://schema.org",
+                "@type": "Article",
+                headline: title,
+                description: standfirst,
+                ...(known ? { datePublished: known.date, image: imageOriginal(known.image) } : {}),
+                author: { "@type": "Person", name: "Harsh Deep Singh" },
+              }
+            : undefined
+        }
       />
-      <section className="section-padding">
-        <div className="container-narrow">
-          <button
-            type="button"
-            onClick={handleBackClick}
-            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back
-          </button>
+      <Nav home={HOME} solid />
 
-          <div className="mt-10 overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-            <article className="px-6 py-8 md:px-10 md:py-12">
-              <h1 className="max-w-3xl text-4xl font-bold leading-tight text-foreground md:text-5xl">
-                {post.title}
-              </h1>
+      <main>
+        <header className="px-[var(--v3-gutter)] pb-12 pt-28 md:pt-32">
+          <Link to="/writing" className={`text-[15px] text-v3-label transition-colors hover:text-v3-ink ${focus}`}>
+            &larr; Writing
+          </Link>
 
-              <div className="mt-8 overflow-hidden rounded-lg bg-secondary">
-                {isSanityBlogPost(post) && post.imageUrl ? (
-                  <img
-                    src={post.imageUrl}
-                    alt={post.title}
-                    className="h-auto w-full object-contain"
-                  />
-                ) : (
-                  <div className={`h-64 w-full md:h-80 ${post.thumbnailClassName}`} />
-                )}
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                <span>{post.category}</span>
-                <span className="h-1 w-1 rounded-full bg-border" />
-                <span>{post.publishedAt}</span>
-                <span className="h-1 w-1 rounded-full bg-border" />
-                <span>{post.readTime}</span>
-              </div>
-
-              <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
-                {post.excerpt}
-              </p>
-
-              {isSanityBlogPost(post) ? (
-                <div className="mt-12 space-y-5 text-base leading-8 text-muted-foreground">
-                  {renderPortableText(post.body)}
-                </div>
+          <div className="mt-10 grid gap-8 md:grid-cols-2 md:gap-0">
+            <div className="md:border-r md:border-v3-ink md:pr-[var(--v3-gutter)]">
+              {title ? (
+                <h1 className="text-[clamp(34px,3.8vw,64px)] font-normal leading-[1.02] tracking-[-0.04em]">{title}</h1>
               ) : (
-                <div className="mt-12 space-y-10">
-                  {post.content.map((section) => (
-                    <section key={section.heading} className="space-y-4">
-                      <h2 className="text-2xl font-semibold text-foreground">
-                        {section.heading}
-                      </h2>
-                      <div className="space-y-4 text-base leading-8 text-muted-foreground">
-                        {section.paragraphs.map((paragraph) => (
-                          <p key={paragraph}>{paragraph}</p>
-                        ))}
-                      </div>
-                    </section>
-                  ))}
+                <div aria-hidden className="flex animate-pulse flex-col gap-3">
+                  <div className="h-12 w-full rounded bg-v3-sheet" />
+                  <div className="h-12 w-2/3 rounded bg-v3-sheet" />
                 </div>
+              )}
+            </div>
+            <div className="flex flex-col justify-end gap-6 md:pl-[var(--v3-gutter)]">
+              {standfirst && (
+                <p className="max-w-[46ch] border-l-2 border-v3-violet pl-4 text-[clamp(19px,1.6vw,23px)] leading-snug">
+                  {standfirst}
+                </p>
+              )}
+              {title && (
+                <p className="text-[13px] text-v3-label">
+                  {topic} &nbsp;·&nbsp; {month} &nbsp;·&nbsp; {minutes}
+                </p>
+              )}
+            </div>
+          </div>
+        </header>
+
+        {/* The summary graphic stays in view left of the rule; the body reads right of it. */}
+        <div className="relative px-[var(--v3-gutter)] pb-[clamp(72px,12vh,140px)]">
+          <span aria-hidden className="absolute bottom-[clamp(72px,12vh,140px)] left-1/2 top-0 hidden w-px bg-v3-ink md:block" />
+          <div className="grid border-t border-v3-hairline md:grid-cols-2">
+            {graphic && (
+              <aside className="pt-8 md:pr-[var(--v3-gutter)] md:pt-14">
+                <a
+                  href={graphic.full}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`group block md:sticky md:top-[104px] ${focus}`}
+                >
+                  <span className="block overflow-hidden rounded-[16px] border border-v3-hairline bg-white">
+                    <img
+                      src={graphic.src}
+                      srcSet={graphic.srcSet}
+                      sizes="(min-width: 768px) 50vw, 100vw"
+                      width={1536}
+                      height={1024}
+                      alt={`The post on one page: a summary graphic for “${title ?? "this post"}”`}
+                      decoding="async"
+                      className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.015]"
+                    />
+                  </span>
+                  <span className="mt-3 flex items-center justify-between text-[13px] text-v3-label transition-colors group-hover:text-v3-ink">
+                    <span>The post on one page</span>
+                    <span>
+                      Open full size <span aria-hidden>&#8599;</span>
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </span>
+                  </span>
+                </a>
+              </aside>
+            )}
+            <article className="pt-10 md:col-start-2 md:max-w-[68ch] md:pl-[var(--v3-gutter)] md:pt-14">
+              {status === "ready" && post ? (
+                <PortableText blocks={post.body} />
+              ) : status === "failed" ? (
+                <p className="text-[18px] leading-relaxed text-v3-label">
+                  This post didn&rsquo;t load. Check your connection and{" "}
+                  <button type="button" onClick={() => window.location.reload()} className={`text-v3-violet underline underline-offset-4 ${focus}`}>
+                    try again
+                  </button>
+                  .
+                </p>
+              ) : (
+                <>
+                  <span className="sr-only" role="status">
+                    Loading the post
+                  </span>
+                  <BodySkeleton />
+                </>
               )}
             </article>
           </div>
         </div>
-      </section>
+
+        {next && next.slug !== slug && (
+          <section className="bg-v3-stage px-[var(--v3-gutter)] py-[clamp(72px,12vh,140px)] text-v3-mist">
+            <p className="text-[13px] uppercase tracking-[0.08em] text-v3-dim">Next post</p>
+            <Link
+              to={`/blog/${next.slug}`}
+              className="group mt-4 inline-flex max-w-[26ch] items-baseline text-[clamp(34px,4.6vw,76px)] font-medium leading-[1] tracking-[-0.045em] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-violet focus-visible:ring-offset-2 focus-visible:ring-offset-v3-stage"
+            >
+              <span>
+                {next.title}
+                <span aria-hidden className="ml-3 inline-block text-v3-violet transition-transform group-hover:translate-x-3">
+                  &rarr;
+                </span>
+              </span>
+            </Link>
+            <p className="mt-4 max-w-[52ch] text-[17px] text-v3-dim">{next.line}</p>
+            <Link
+              to="/writing"
+              className="mt-12 inline-block text-[15px] text-v3-dim transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-violet focus-visible:ring-offset-2 focus-visible:ring-offset-v3-stage"
+            >
+              &larr; All writing
+            </Link>
+          </section>
+        )}
+      </main>
       <Bye home={HOME} />
-    </main>
+    </div>
   );
 };
 

@@ -1,124 +1,129 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import SEO from "@/components/SEO";
 import Bye from "@/components/v3/Bye";
 import Nav from "@/components/v3/Nav";
+import PostThumb from "@/components/v3/PostThumb";
+import { fetchBlogPosts } from "@/lib/sanity";
 import { HOME } from "@/lib/site";
-import WritingThumbnail from "@/components/illustrations/WritingThumbnail";
-import { blogPosts } from "@/lib/blogs";
-import { fetchBlogPosts, isSanityBlogPost, type BlogListPost } from "@/lib/sanity";
+import { formatMonth, imageOriginal, writingBySlug, writingPosts } from "@/lib/writing";
 
+interface Row {
+  slug: string;
+  title: string;
+  topic: string;
+  line: string;
+  minutes: string;
+  month: string;
+  /** The original summary graphic, if the post has one. */
+  image?: string;
+}
+
+const fromStatic = writingPosts.map<Row>((p) => ({
+  slug: p.slug,
+  title: p.title,
+  topic: p.topic,
+  line: p.line,
+  minutes: `${p.minutes} min read`,
+  month: formatMonth(p.date),
+  image: imageOriginal(p.image),
+}));
+
+const focus =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-v3-violet";
+
+/**
+ * /writing: every post on one light sheet, newest first, on the vertical rule.
+ * The list in src/lib/writing.ts is rendered at build time; once Sanity answers, any post
+ * published there but not yet listed in the repo is added (and any unpublished one dropped).
+ */
 const WritingIndex = () => {
-  const [posts, setPosts] = useState<BlogListPost[]>(blogPosts);
+  const [rows, setRows] = useState<Row[]>(fromStatic);
 
   useEffect(() => {
-    let isMounted = true;
-
+    let alive = true;
     fetchBlogPosts()
-      .then((sanityPosts) => {
-        if (isMounted && sanityPosts.length > 0) {
-          setPosts(sanityPosts);
-        }
+      .then((live) => {
+        if (!alive || live.length === 0) return;
+        setRows(
+          live.map((post) => {
+            const known = writingBySlug.get(post.slug);
+            return known
+              ? fromStatic.find((r) => r.slug === known.slug)!
+              : {
+                  slug: post.slug,
+                  title: post.title,
+                  topic: post.category,
+                  line: post.excerpt,
+                  minutes: post.readTime,
+                  month: post.publishedAt,
+                  image: post.imageUrl,
+                };
+          }),
+        );
       })
-      .catch(() => {
-        if (isMounted) {
-          setPosts(blogPosts);
-        }
-      });
-
+      .catch(() => {});
     return () => {
-      isMounted = false;
+      alive = false;
     };
   }, []);
 
   return (
-    <main className="min-h-screen bg-background pt-16">
-      <Nav home={HOME} solid />
+    <div className="min-h-screen bg-v3-paper font-grotesk text-v3-ink">
       <SEO
         title="Writing | Harsh Deep Singh"
-        description="Notes on product thinking, trade-offs, growth, and execution."
+        description="How a product manager reads the moves other companies make: AI agents, search, monetization and edtech, and what each bet would take to work."
         path="/writing"
         image="/og/home.png"
       />
-      <section className="section-padding">
-        <div className="container-narrow">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to home
-          </Link>
+      <Nav home={HOME} solid />
 
-          <div className="mt-8 mb-12">
-            <span className="text-sm font-medium text-indigo-text tracking-wide uppercase">
-              Writing
-            </span>
-            <h1 className="text-3xl md:text-4xl font-bold text-foreground mt-3">
-              All posts
-            </h1>
-            <p className="text-muted-foreground mt-4 max-w-2xl">
-              Notes on product thinking, trade-offs, growth, and execution.
-            </p>
-          </div>
-
-          {posts.length === 0 && (
-            <p className="text-muted-foreground">New posts are on the way.</p>
-          )}
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {posts.map((post) => (
-              <Link
-                key={post.slug}
-                to={`/blog/${post.slug}`}
-                className="group flex h-full min-h-[430px] flex-col rounded-lg border border-border bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <div className="mb-5 flex h-[150px] w-full items-center justify-center overflow-hidden rounded-md bg-muted/30">
-                  {isSanityBlogPost(post) && post.imageUrl ? (
-                    <img
-                      src={post.imageUrl}
-                      alt=""
-                      className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-[1.03]"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <WritingThumbnail
-                      category={post.category}
-                      slug={post.slug}
-                      title={post.title}
-                      className="flex h-full w-full items-center justify-center p-3 transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  )}
-                </div>
-
-                <div className="flex flex-1 flex-col">
-                  <div className="mb-4 flex items-center justify-between gap-3 text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                    <span>{post.category}</span>
-                    <span>{post.readTime}</span>
-                  </div>
-
-                  <h2 className="text-lg font-semibold leading-snug text-foreground">
-                    {post.title}
-                  </h2>
-
-                  <div className="mt-auto flex items-center justify-between pt-8 text-sm">
-                    <span className="text-muted-foreground">{post.publishedAt}</span>
-                    <span className="inline-flex items-center gap-1 font-medium text-indigo-text">
-                      Read article
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
+      <main className="px-[var(--v3-gutter)] pb-[clamp(72px,12vh,140px)] pt-28 md:pt-32">
+        <div className="grid items-end gap-6 border-t border-v3-ink pt-6 md:grid-cols-2 md:gap-0">
+          <h1 className="text-[clamp(44px,6vw,96px)] font-normal leading-[0.95] tracking-[-0.045em] md:pr-[var(--v3-gutter)] md:text-right">
+            Writing<span className="text-v3-violet">.</span>
+          </h1>
+          <p className="max-w-[44ch] text-[16px] leading-relaxed text-v3-label md:pl-[var(--v3-gutter)]">
+            How I read the product moves other companies make: what they are betting on, and what
+            it would take to work. Newest first.
+          </p>
         </div>
-      </section>
 
+        <ul className="relative mt-12">
+          <span aria-hidden className="absolute bottom-0 left-1/2 top-0 hidden w-px bg-v3-ink md:block" />
+          {rows.map((row) => (
+            <li key={row.slug} className="border-t border-v3-hairline">
+              <Link
+                to={`/blog/${row.slug}`}
+                className={`group grid gap-3 py-7 transition-colors hover:bg-v3-sheet md:grid-cols-2 md:gap-0 md:py-9 ${focus}`}
+              >
+                <span className="grid grid-cols-[1fr_auto] items-start gap-4 md:gap-8 md:pr-[var(--v3-gutter)]">
+                  <span className="flex flex-col gap-1 text-[13px] text-v3-label md:items-end md:gap-1.5 md:text-right">
+                    <span>{row.month}</span>
+                    <span>
+                      {row.topic} &nbsp;·&nbsp; {row.minutes}
+                    </span>
+                  </span>
+                  {row.image && <PostThumb url={row.image} className="w-[120px] md:w-[clamp(160px,16vw,240px)]" />}
+                </span>
+                <span className="md:pl-[var(--v3-gutter)]">
+                  <span className="block text-[clamp(22px,2.2vw,34px)] font-normal leading-[1.1] tracking-[-0.03em] transition-colors group-hover:text-v3-violet">
+                    {row.title}
+                    <span aria-hidden className="ml-2 inline-block text-v3-violet transition-transform group-hover:translate-x-1">
+                      &rarr;
+                    </span>
+                  </span>
+                  <span className="mt-2.5 block max-w-[58ch] text-[16px] leading-snug text-v3-label">{row.line}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+          <li aria-hidden className="h-px bg-v3-hairline" />
+        </ul>
+      </main>
       <Bye home={HOME} />
-    </main>
+    </div>
   );
 };
 

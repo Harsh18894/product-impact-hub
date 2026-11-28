@@ -14,7 +14,7 @@ export const ledgerRows: LedgerRow[] = [
   {
     measure: "Monthly sales",
     before: "₹30–40L",
-    after: "₹1–2Cr",
+    after: "₹2Cr",
     product: "Placement Guarantee Courses",
     slug: "placement-guarantee-courses",
   },

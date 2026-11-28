@@ -40,19 +40,21 @@ so mixing the two looks deliberate, not like two templates stitched together.
 
 | # | Section | Ground | Borrowed from | Content |
 |---|---|---|---|---|
-| 01 | **Nav** | either | Evenkeel boxed wordmark | Work · AI Lab · About · Resume · *Let's talk* pill |
-| 02 | **Opening** | dark | Onda "Hello." | Giant **"Harsh."** whose full stop is the round portrait. Role line, one-sentence proof, *See the work* / *Résumé*. On scroll the portrait dot shrinks into the next heading's full stop. |
+| 01 | **Nav** | either | Evenkeel boxed wordmark | Work · AI Lab · Writing · About · Resume · *Let's talk* pill |
+| 02 | **Opening** | dark | Onda "Hello." | "Meet" over a giant **"Harsh."** with a violet full stop; the round portrait sits beside it (above it on phones). One-sentence proof, *See the work* / *Résumé*. |
 | 03 | **Statement** | light | Evenkeel rule + Onda word-by-word lead | "I find what the data was already telling us." hung on the rule; the lead darkens word by word; an index of links into the page. |
 | 04 | **The ledger** | light | Evenkeel services ledger + Halyard strike | Rows on the rule: *measure · before (red tape) → after (violet) · product*. Each row links to its case study. |
 | 05 | **Selected work** | light | Onda pinned sideways track | 5 Internshala case studies as large cards. On a phone: a vertical stack. |
 | 06 | **The arc, 2017 → 2026** | light | Evenkeel month ruler | A red marker crosses the years: TCS/MIT fellowship → 90+ courses → JOS → PGC reframe → sales team 2 → 50 → **PGC shut down** → Career Launchpad → Hachi & Gist. |
 | 07 | **AI lab** | dark | Onda stacking cards | **Hachi**, **Gist**, the **Career Launchpad AI suite**. Each card: what it is, the one constraint that makes it interesting, proof numbers, demo + repo links. |
+| 07b | **Writing** | dark | Evenkeel rule, on the stage | Three hand-picked posts (`featured` in `src/lib/writing.ts`): topic, reading time and a thumbnail of the post's summary graphic left of the rule, title and a one-line argument right of it. No dates. *All 7 posts* → `/writing`. |
 | 08 | **Calls I got wrong** | light | Evenkeel stacking review sheets | 3 sheets: skipped research (a year lost), lost the intent-filter argument (product shut down), the basics we shipped late. |
 | 09 | **Principle** | light | Evenkeel big staggered quote | One sentence, weight rising line by line, red full stop. |
 | 10 | **Let's talk** | violet | Onda contact field | "Let's talk." grows bold. Email, LinkedIn, Calendly, résumé, and an *Open to* line. |
-| 11 | **Bye.** | dark | Onda footer + Evenkeel split wordmark | "Bye." with the portrait dot; 8B credit. |
+| 11 | **Bye.** | dark | Onda footer + Evenkeel split wordmark | "Bye." with the same violet full stop as "Harsh."; 8B credit. |
 
-The writing section stays hidden until at least two real posts are live in Sanity.
+Writing sits after the AI lab because most posts are about AI products; it stays curated to three
+so the homepage doesn't read like a blog.
 
 ## 3. Other pages
 - **Case study** (`/case-studies/:slug`, URLs unchanged): Evenkeel style. Title left of the rule,
@@ -64,6 +66,13 @@ The writing section stays hidden until at least two real posts are live in Sanit
   as a ledger *with targets*, including the rows that fell short (that honesty is the point).
   Live demo + GitHub.
 - **About** (`/about`, new): the full timeline, education, photo, toolkit.
+- **Writing** (`/writing`) and **posts** (`/blog/:slug`): light sheets on the rule, like the case
+  studies. Post bodies come from Sanity; titles, topics, one-liners, dates and reading times are in
+  `src/lib/writing.ts`, so the list and each post's header are in the prerendered HTML. A new post
+  published in Sanity shows up on `/writing` on its own; add it to `writing.ts` to give it a topic,
+  a one-liner and a prerendered page. Each post's one-page summary graphic (the `image` field in
+  Sanity) sits left of the rule: sticky beside the body on a post page, a thumbnail in the lists,
+  and cropped to 1200 × 630 as the post's link preview. Images come resized from Sanity's CDN.
 
 ## 4. AI projects: source material
 - **Hachi**: AI career coach. https://ai-career-coach-taupe-beta.vercel.app ·
@@ -93,14 +102,17 @@ Phases P1–P6 were built at **`/v3`** (noindex) so the live site kept working; 
 | P5 | Calls I got wrong, Principle, Let's talk, Bye | ✅ |
 | P6 | Case study page redesign + About page | ✅ |
 | P7 | Swap `/v3` → `/`, delete old components, OG images, sitemap, perf + a11y pass | ✅ |
+| P8 | Writing: homepage section, `/writing` and post pages in the v3 style | ✅ |
 
 ### After the swap (P7)
 - **Routes:** `/` · `/case-studies` · `/case-studies/:slug` · `/lab/:slug` · `/about` · `/writing` ·
   `/blog/:slug`. Paths live in `src/lib/site.ts`. `/v3` and `/v3/case-studies/*` redirect
   permanently (vercel.json).
-- **Prerendered** (real HTML for search and link previews): every route above except
-  `/blog/:slug`, plus `dist/404.html`. Blog posts get `dist/spa.html`, an empty shell, so they
-  never flash another page. Unknown URLs get the 404 page with a real 404 status.
+- **Prerendered** (real HTML for search and link previews): every route above, including each
+  post listed in `src/lib/writing.ts`, plus `dist/404.html`. A post that is only in Sanity gets
+  `dist/spa.html`, an empty shell, so it never flashes another page. Unknown URLs get the 404
+  page with a real 404 status. The sitemap lists every prerendered post plus any others live in
+  Sanity at build time.
 - **Scroll:** `src/Layout.tsx` opens every new page at the top, jumps to `#section` links, and
   leaves back/forward to the browser.
 - **Fonts:** Host Grotesk + Gabarito self-hosted and loaded once in `src/main.tsx`; no Google
@@ -114,7 +126,7 @@ Phases P1–P6 were built at **`/v3`** (noindex) so the live site kept working; 
 ## 6. Open questions for Harsh
 1. **Target roles and location:** e.g. "Senior / Lead PM · Bengaluru, Gurugram or remote". This goes in the *Open to* line.
 2. **Numbers:** are all the figures on the current site cleared for public use? For the hero:
-   "₹30–40L → ₹1–2Cr a month" (honest range) or one figure?
+   "₹30–40L → ₹1–2Cr a month" (honest range) or one figure? **Decided: ₹2Cr everywhere; the hero says "a peak of ₹2 crore".**
 3. **Career Launchpad: "What I'd do differently":** 2–3 real lessons (currently a placeholder).
 4. **Hachi and Gist:** a few real screenshots each (Gist already has some in `docs/screenshots`).
    Did you build them solo?

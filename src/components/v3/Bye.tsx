@@ -9,14 +9,14 @@ const focus =
 
 /**
  * 11 · Bye (dark footer, after Onda's sign-off; split wordmark idea from Evenkeel).
- * The portrait that opened the page as "Harsh"'s full stop closes it as "Bye"'s,
- * growing from a dot as the footer scrolls in. `home` prefixes in-page links off the homepage.
+ * "Bye." closes the page with the same violet full stop as "Harsh." opens it, growing in
+ * as the footer scrolls into view. `home` prefixes in-page links off the homepage.
  */
 const Bye = ({ home = "" }: { home?: string }) => {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
-  const dot = useTransform(scrollYProgress, [0.15, 0.85], [0.14, 1]);
+  const dot = useTransform(scrollYProgress, [0.35, 0.85], [0, 1]);
   const word = useTransform(scrollYProgress, [0, 0.7], ["35%", "0%"]);
 
   const columns = [
@@ -27,6 +27,7 @@ const Bye = ({ home = "" }: { home?: string }) => {
         { label: "Selected work", to: `${home}#work` },
         { label: "The arc", to: `${home}#arc` },
         { label: "AI lab", to: `${home}#lab` },
+        { label: "Writing", to: `${home}#writing` },
       ],
     },
     {
@@ -34,6 +35,7 @@ const Bye = ({ home = "" }: { home?: string }) => {
       links: [
         { label: "Hachi", to: "/lab/hachi" },
         { label: "Gist", to: "/lab/gist" },
+        { label: "All writing", to: "/writing" },
         { label: "About", to: "/about" },
       ],
     },
@@ -101,19 +103,9 @@ const Bye = ({ home = "" }: { home?: string }) => {
           Bye
         </motion.span>
         <motion.span
-          className="ml-[0.04em] inline-block h-[0.62em] w-[0.62em] shrink-0 origin-bottom-left overflow-hidden rounded-full bg-v3-card"
+          className="ml-[0.04em] inline-block h-[0.16em] w-[0.16em] shrink-0 rounded-full bg-v3-violet"
           style={reduce ? undefined : { scale: dot }}
-        >
-          <img
-            src="/portrait-circle.webp"
-            alt=""
-            width={720}
-            height={720}
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover"
-          />
-        </motion.span>
+        />
       </p>
 
       <div className="mt-8 flex flex-col gap-2 border-t border-v3-mist/15 pt-5 text-[13px] text-v3-dim sm:flex-row sm:justify-between">

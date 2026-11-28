@@ -18,6 +18,7 @@ const RESUME_HREF = "/harsh-deep-singh-resume.pdf";
 const Nav = ({ home = "", solid = false }: { home?: string; solid?: boolean }) => {
   const links = [
     ...sections.map((s) => ({ label: s.label, href: `${home}${s.hash}` })),
+    { label: "Writing", href: "/writing" },
     { label: "About", href: "/about" },
   ];
   const [open, setOpen] = useState(false);

@@ -12,8 +12,8 @@ const facts = [
 
 /**
  * 02 · Opening (dark "voice" stage, after Onda's first screen).
- * A giant "Harsh" whose full stop is the round portrait: the face makes it read as a name.
- * The lead line carries the full name and the proof.
+ * "Meet" over a giant "Harsh." with a violet full stop, the lead line with the proof, and the
+ * round portrait set opposite the lead (top right on desktop, above it on phones).
  * The static layout is the finished state; motion only plays the entrance and a light scroll drift.
  */
 const Opening = () => {
@@ -22,8 +22,8 @@ const Opening = () => {
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const wordY = useTransform(scrollYProgress, [0, 1], ["0%", "-18%"]);
-  const dotScale = useTransform(scrollYProgress, [0, 1], [1, 0.72]);
-  const dotY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
+  // The portrait drifts up a little faster than the page, so it separates from the lead.
+  const portraitY = useTransform(scrollYProgress, [0, 1], ["0%", "-22%"]);
 
   const rise = (delay: number) =>
     reduce
@@ -41,16 +41,36 @@ const Opening = () => {
       aria-labelledby="opening-title"
       className="relative flex min-h-[86svh] flex-col md:min-h-[100svh] overflow-hidden bg-v3-stage px-[var(--v3-gutter)] pb-6 pt-24 font-grotesk text-v3-mist md:pt-28"
     >
-      {/* Lead: who, what level, one sentence of proof, two ways in. */}
-      <div className="grid gap-8 md:grid-cols-12">
-        <motion.div {...rise(0.15)} className="md:col-span-6 lg:col-span-5">
+      {/* Lead: who, what level, one sentence of proof, two ways in. Portrait opposite it. */}
+      <div className="grid gap-6 md:grid-cols-12 md:gap-8">
+        <motion.figure
+          style={reduce ? undefined : { y: portraitY }}
+          className="order-first md:order-last md:col-span-5 md:col-start-8 md:justify-self-end"
+        >
+          <motion.span
+            className="block h-[88px] w-[88px] overflow-hidden rounded-full bg-v3-card ring-1 ring-v3-mist/10 md:h-[clamp(180px,32svh,320px)] md:w-[clamp(180px,32svh,320px)]"
+            initial={reduce ? false : { scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.9, delay: 0.35, ease: EASE }}
+          >
+            <img
+              src="/portrait-circle.webp"
+              alt="Harsh Deep Singh"
+              width={720}
+              height={720}
+              className="h-full w-full object-cover"
+            />
+          </motion.span>
+        </motion.figure>
+
+        <motion.div {...rise(0.15)} className="md:col-span-6 md:row-start-1 lg:col-span-5">
           <p className="text-sm tracking-wide text-v3-dim">
             Senior Product Manager &nbsp;·&nbsp; 0&rarr;1, monetization &amp; AI products
           </p>
           <p className="mt-5 max-w-[34ch] text-[clamp(20px,1.75vw,26px)] font-normal leading-[1.3] tracking-[-0.01em]">
-            I&rsquo;m Harsh Deep Singh. I took a product that had already failed once to{" "}
-            <span className="whitespace-nowrap text-white">₹1&ndash;2&nbsp;crore a month</span> in sales. When it was
-            shut down, I built the AI‑led product that replaced it.
+            I took a product that had already failed once to a peak of{" "}
+            <span className="whitespace-nowrap text-white">₹2&nbsp;crore a month</span> in sales. When it was shut
+            down, I built the AI‑led product that replaced it.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3 text-[15px]">
             <a
@@ -73,51 +93,43 @@ const Opening = () => {
         </motion.div>
       </div>
 
-      {/* The giant word. Its full stop is the portrait. */}
-      <motion.h1
-        id="opening-title"
-        style={reduce ? undefined : { y: wordY }}
-        className="mt-auto flex items-baseline whitespace-nowrap pt-10 font-display font-extrabold leading-[0.8] tracking-[-0.045em] text-[clamp(84px,min(29vw,46svh),540px)]"
-      >
-        <span className="sr-only">Harsh Deep Singh, Senior Product Manager</span>
-        <span aria-hidden className="inline-block overflow-hidden pb-[0.02em] pt-[0.06em]">
+      {/* "Meet" over the giant name, so the two read as one line: Meet Harsh. */}
+      <motion.div className="mt-auto pt-10" style={reduce ? undefined : { y: wordY }}>
+        <span aria-hidden className="-mb-[0.3em] block overflow-hidden pb-[0.04em] font-display font-extrabold leading-[0.9] tracking-[-0.03em] text-v3-dim text-[clamp(30px,min(8vw,8svh),96px)]">
           <motion.span
             className="inline-block"
             initial={reduce ? false : { y: "105%" }}
             animate={{ y: "0%" }}
-            transition={{ duration: 1, delay: 0.05, ease: EASE }}
+            transition={{ duration: 0.8, ease: EASE }}
           >
-            Harsh
+            Meet
           </motion.span>
         </span>
-        <motion.span
-          aria-hidden
-          style={reduce ? undefined : { scale: dotScale, y: dotY }}
-          className="relative ml-[0.035em] inline-block h-[0.66em] w-[0.66em] shrink-0 origin-bottom-left"
+        <h1
+          id="opening-title"
+          className="flex items-baseline whitespace-nowrap font-display font-extrabold leading-[0.8] tracking-[-0.045em] text-[clamp(96px,min(36vw,40svh),560px)]"
         >
+          <span className="sr-only">Harsh Deep Singh, Senior Product Manager</span>
+          <span aria-hidden className="inline-block overflow-hidden pb-[0.02em] pt-[0.06em]">
+            <motion.span
+              className="inline-block"
+              initial={reduce ? false : { y: "105%" }}
+              animate={{ y: "0%" }}
+              transition={{ duration: 1, delay: 0.05, ease: EASE }}
+            >
+              Harsh
+            </motion.span>
+          </span>
+          {/* The full stop: a violet dot that drops in once the word has risen. */}
           <motion.span
-            className="block h-full w-full overflow-hidden rounded-full bg-v3-card"
-            initial={reduce ? false : { scale: 0.1, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.9, delay: 0.55, ease: EASE }}
-          >
-            <img
-              src="/portrait-circle.webp"
-              alt=""
-              width={720}
-              height={720}
-              className="h-full w-full object-cover"
-            />
-          </motion.span>
-          {/* Onda's small violet satellite dot. */}
-          <motion.span
-            className="absolute bottom-[0.01em] -right-[0.11em] block h-[0.075em] w-[0.075em] rounded-full bg-v3-violet"
-            initial={reduce ? false : { scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.5, delay: 1.1, ease: EASE }}
+            aria-hidden
+            className="ml-[0.04em] inline-block h-[0.16em] w-[0.16em] shrink-0 rounded-full bg-v3-violet"
+            initial={reduce ? false : { y: "-1.6em", opacity: 0 }}
+            animate={{ y: "0em", opacity: 1 }}
+            transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.75 }}
           />
-        </motion.span>
-      </motion.h1>
+        </h1>
+      </motion.div>
 
       {/* Evenkeel-style caption row on a hairline. */}
       <motion.dl

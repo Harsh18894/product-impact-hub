@@ -23,7 +23,7 @@ Led the 0-to-1 launch of a low-ticket, AI-led product that replaced the Placemen
 - Bundled an AI suite (mock interviews, resume analysis, job matching, project-based learning) into one program: weekly active learners +40%, multi-feature adoption 33%.
 
 **Placement Guarantee Courses (PGC)**
-- Found PMF by sequencing job-oriented specializations into placement guarantee courses: monthly sales 30-40 lakh → 1-2 crore.
+- Found PMF by sequencing job-oriented specializations into placement guarantee courses: monthly sales 30-40 lakh → 2 crore.
 - Revamped the learning experience (new dashboard, sequential journey, progress trackers): first-module adoption 70% → 99%, completion 25% → 44%, graduation 18% → 30%.
 - Built a placement funnel across discovery, shortlisting, and interview performance: avg monthly applications 2-5 → 20-25, interview clear rate 2-3/10 → 8/10.
 - Ran a cost-optimization program (in-house video player, Google Meet attendance automation, seat reduction) saving ~$17,000/yr plus tooling spend.
