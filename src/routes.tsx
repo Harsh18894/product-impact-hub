@@ -7,6 +7,7 @@ import CaseStudy from "./pages/CaseStudy";
 import WritingIndex from "./pages/WritingIndex";
 import BlogPost from "./pages/BlogPost";
 import NotFound from "./pages/NotFound";
+import V3 from "./pages/V3";
 import { caseStudies } from "./lib/caseStudies";
 
 export const routes: RouteRecord[] = [
@@ -24,6 +25,7 @@ export const routes: RouteRecord[] = [
       },
       { path: "writing", Component: WritingIndex, entry: "src/pages/WritingIndex.tsx" },
       { path: "blog/:slug", Component: BlogPost, entry: "src/pages/BlogPost.tsx" },
+      { path: "v3", Component: V3, entry: "src/pages/V3.tsx" },
       { path: "*", Component: NotFound, entry: "src/pages/NotFound.tsx" },
     ],
   },

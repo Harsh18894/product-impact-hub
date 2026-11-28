@@ -76,6 +76,21 @@
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+
+    /* v3 redesign (docs/redesign-plan.md). Light = evidence, dark = voice. */
+    --v3-paper: #ffffff;
+    --v3-ink: #0b0b0b;
+    --v3-sheet: #f2f2f2;
+    --v3-label: #6b6b6b;
+    --v3-hairline: #dadada;
+    --v3-stage: #0d0c11;
+    --v3-card: #1f1d26;
+    --v3-mist: #efeef4;
+    --v3-dim: #aaa7b4;
+    /* violet = after / my work / links; red = before / struck out. */
+    --v3-violet: #6c3cff;
+    --v3-red: #d12a1e;
+    --v3-gutter: clamp(16px, 3.4vw, 48px);
   }
 
   .dark {

@@ -1,0 +1,106 @@
+# Portfolio redesign plan (v3)
+
+**Goal:** show the work and land a senior, well-paid PM role.
+**References:** [Evenkeel](https://github.com/8bsite/accounting-firm-website-template) and
+[Onda](https://github.com/8bsite/design-studio-website-template) by 8B (MIT). We borrow their
+layout ideas and scroll motion, rebuilt as React components on this site's stack. We don't paste
+the templates in, and 8B gets a credit line in the footer.
+
+---
+
+## 1. The idea
+
+Two templates, two jobs, one rule:
+
+| | Evenkeel → **"Evidence"** | Onda → **"Voice"** |
+|---|---|---|
+| Used for | Numbers, case studies, timeline | Opening, AI lab, contact, sign-off |
+| Ground | White sheet, near-black ink, hairlines | Near-black stage, soft white text |
+| Signature | One vertical rule the page hangs on; ledgers; a marker that sweeps a ruler | Giant words; the round-photo full stop; a pinned sideways track; stacking cards |
+
+**Light sections hold proof. Dark sections are where I speak.** Every section follows this rule,
+so mixing the two looks deliberate, not like two templates stitched together.
+
+### Design tokens
+- **Light:** `paper #ffffff`, `ink #0b0b0b`, `sheet #f2f2f2`, `label #6b6b6b`, `hairline #dadada`
+- **Dark:** `stage #0d0c11`, `card #1f1d26`, `mist #efeef4`, `dim #aaa7b4`
+- **Accent (one meaning each):**
+  - `violet #6c3cff` (Onda): *after*, *my work*, links, focus. Used on both grounds.
+  - `red #d12a1e` (Evenkeel): *before*, *struck out*, *shut down*. Used only for strike tape and
+    the ruler marker. Never a button.
+- **Type:** *Host Grotesk* for everything (headings, body, tabular numbers). *Gabarito* 800 is
+  only for the three giant words: "Harsh.", "Let's talk.", "Bye."
+- **Motion:** framer-motion `useScroll`/`useTransform` (already installed). Every scene has a
+  finished static layout that reads in full with reduced motion, on a phone, and in browsers
+  without scroll-linked animation.
+
+---
+
+## 2. Homepage, section by section
+
+| # | Section | Ground | Borrowed from | Content |
+|---|---|---|---|---|
+| 01 | **Nav** | either | Evenkeel boxed wordmark | Work · AI Lab · About · Resume · *Let's talk* pill |
+| 02 | **Opening** | dark | Onda "Hello." | Giant **"Harsh."** whose full stop is the round portrait. Role line, one-sentence proof, *See the work* / *Résumé*. On scroll the portrait dot shrinks into the next heading's full stop. |
+| 03 | **Statement** | light | Evenkeel rule + Onda word-by-word lead | "I find what the data was already telling us." hung on the rule; the lead darkens word by word; an index of links into the page. |
+| 04 | **The ledger** | light | Evenkeel services ledger + Halyard strike | Rows on the rule: *measure · before (red tape) → after (violet) · product*. Each row links to its case study. |
+| 05 | **Selected work** | light | Onda pinned sideways track | 5 Internshala case studies as large cards. On a phone: a vertical stack. |
+| 06 | **The arc, 2017 → 2026** | light | Evenkeel month ruler | A red marker crosses the years: TCS/MIT fellowship → 90+ courses → JOS → PGC reframe → sales team 2 → 50 → **PGC shut down** → Career Launchpad → Hachi & Gist. |
+| 07 | **AI lab** | dark | Onda stacking cards | **Hachi**, **Gist**, the **Career Launchpad AI suite**. Each card: what it is, the one constraint that makes it interesting, proof numbers, demo + repo links. |
+| 08 | **Calls I got wrong** | light | Evenkeel stacking review sheets | 3 sheets: skipped research (a year lost), lost the intent-filter argument (product shut down), the basics we shipped late. |
+| 09 | **Principle** | light | Evenkeel big staggered quote | One sentence, weight rising line by line, red full stop. |
+| 10 | **Let's talk** | violet | Onda contact field | "Let's talk." grows bold. Email, LinkedIn, Calendly, résumé, and an *Open to* line. |
+| 11 | **Bye.** | dark | Onda footer + Evenkeel split wordmark | "Bye." with the portrait dot; 8B credit. |
+
+The writing section stays hidden until at least two real posts are live in Sanity.
+
+## 3. Other pages
+- **Case study** (`/case-studies/:slug`, URLs unchanged): Evenkeel style. Title left of the rule,
+  three big before → after numbers right of it. A **summary card** (role · team · timeline ·
+  scope · three outcomes) readable in 60 seconds. Context / problem / approach / impact as ledger
+  rows. *What I'd do differently* as a list that gets struck through and ticked off.
+- **AI project** (`/lab/hachi`, `/lab/gist`, new): Onda dark style. *How it works* drawn as Onda's
+  ring: Hachi's seven-stage state machine, or Gist's retrieval → evidence gate → answer. Results
+  as a ledger *with targets*, including the rows that fell short (that honesty is the point).
+  Live demo + GitHub.
+- **About** (`/about`, new): the full timeline, education, photo, toolkit.
+
+## 4. AI projects: source material
+- **Hachi**: AI career coach. https://ai-career-coach-taupe-beta.vercel.app ·
+  github.com/Harsh18894/ai-career-coach
+  - Seven-stage explicit state machine; hard recommendation gates checked in code
+  - "Never invents a number": rewrites are checked in code, and an eval fails the build on a fabrication
+  - Latency pass: upload → first path P50 109.8s → 56.8s (−48%); chat TTFT P50 7.1s → 2.8s (−61%);
+    cost/session $0.0243 → $0.0179 (−26%); eval pass rate held at 20/21
+  - Public demo hardened: rate limits, daily USD budget, BotId + Turnstile, first-party funnel analytics
+- **Gist**: product-intelligence copilot that shows its work. https://gist-tau.vercel.app ·
+  github.com/Harsh18894/Gist
+  - RAG over 400 feedback records + 155k product events; every claim cites its records
+  - Targets written before any run; held-out tests run once; misses shown as *below target*
+  - 25/25 security tests, 4/4 unanswerable questions declined, ticket-link precision 0.88,
+    4 of 6 planted root causes found; **total AI spend about $0.14**; 394 tests
+
+## 5. Build phases
+Each phase is built at **`/v3`** (noindex) so the live site keeps working until the swap.
+
+| Phase | Scope | Status |
+|---|---|---|
+| P0 | Live-site fixes: hide placeholder blog posts and the empty case-study reflection | ✅ |
+| P1 | Foundation (tokens, fonts, motion helpers) + **Nav + Opening** | ✅ awaiting review |
+| P2 | Statement + Ledger | |
+| P3 | Selected work track + The arc | |
+| P4 | AI lab section + `/lab/hachi`, `/lab/gist` | |
+| P5 | Calls I got wrong, Principle, Let's talk, Bye | |
+| P6 | Case study page redesign + About page | |
+| P7 | Swap `/v3` → `/`, delete old components, OG images, sitemap, perf + a11y pass | |
+
+## 6. Open questions for Harsh
+1. **Target roles and location:** e.g. "Senior / Lead PM · Bengaluru, Gurugram or remote". This goes in the *Open to* line.
+2. **Numbers:** are all the figures on the current site cleared for public use? For the hero:
+   "₹30–40L → ₹1–2Cr a month" (honest range) or one figure?
+3. **Career Launchpad: "What I'd do differently":** 2–3 real lessons (currently a placeholder).
+4. **Hachi and Gist:** a few real screenshots each (Gist already has some in `docs/screenshots`).
+   Did you build them solo?
+5. **Portrait:** the current photo works for the round full stop. If you have a real
+   (non-composited) photo, it would be stronger.
+6. **Calls I got wrong:** are you comfortable publishing the PGC shutdown story this directly?

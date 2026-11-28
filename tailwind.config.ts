@@ -16,8 +16,25 @@ export default {
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
         heading: ["Manrope", "Inter", "system-ui", "sans-serif"],
+        // v3 redesign (see docs/redesign-plan.md)
+        grotesk: ['"Host Grotesk Variable"', '"Host Grotesk"', "system-ui", "sans-serif"],
+        display: ["Gabarito", '"Arial Black"', "system-ui", "sans-serif"],
       },
       colors: {
+        // v3 redesign tokens: light "evidence" sheets, dark "voice" stages, two accents.
+        v3: {
+          paper: "var(--v3-paper)",
+          ink: "var(--v3-ink)",
+          sheet: "var(--v3-sheet)",
+          label: "var(--v3-label)",
+          hairline: "var(--v3-hairline)",
+          stage: "var(--v3-stage)",
+          card: "var(--v3-card)",
+          mist: "var(--v3-mist)",
+          dim: "var(--v3-dim)",
+          violet: "var(--v3-violet)",
+          red: "var(--v3-red)",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
