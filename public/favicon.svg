@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- "H." for Harsh: the white letter and violet full stop from the homepage opening, on the dark stage. -->
+  <rect width="64" height="64" rx="14" fill="#0D0C11"/>
+  <path fill="#FFFFFF" d="M13 14h8v14h14V14h8v36h-8V35H21v15h-8z"/>
+  <circle cx="51.5" cy="45.5" r="4.5" fill="#6C3CFF"/>
+</svg>
