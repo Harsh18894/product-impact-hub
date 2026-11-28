@@ -18,7 +18,7 @@ const CaseStudy = () => {
   const prev = caseStudies[(index - 1 + caseStudies.length) % caseStudies.length];
   const next = caseStudies[(index + 1) % caseStudies.length];
 
-  const sections: { heading: string; body: string | string[]; ordered?: boolean }[] = [
+  const allSections: { heading: string; body: string | string[]; ordered?: boolean }[] = [
     { heading: "Context", body: study.context },
     { heading: "Problem", body: study.problem },
     { heading: "Why This Was Hard", body: study.whyHard },
@@ -27,6 +27,8 @@ const CaseStudy = () => {
     { heading: "Impact", body: study.impact },
     { heading: "What I'd Do Differently", body: study.learnings },
   ];
+  // Skip sections that have no content yet rather than rendering an empty heading.
+  const sections = allSections.filter((section) => section.body.length > 0);
 
   return (
     <main className="min-h-screen bg-background">

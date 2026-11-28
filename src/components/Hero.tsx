@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const Hero = () => {
@@ -61,11 +61,12 @@ const Hero = () => {
               <ArrowRight className="w-4 h-4" />
             </Link>
             <a
-              href="/#writing"
+              href="/harsh-deep-singh-resume.pdf"
+              download
               className="inline-flex items-center gap-2 border border-border px-6 py-3 rounded-md font-medium text-foreground hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              <BookOpen className="w-4 h-4" />
-              Read my writing
+              <FileText className="w-4 h-4" />
+              Download résumé
             </a>
           </motion.div>
         </motion.div>

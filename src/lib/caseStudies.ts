@@ -51,7 +51,7 @@ export const caseStudies: CaseStudy[] = [
       "Weekly active learners up 40%",
       "33% of learners used two or more AI features",
     ],
-    learnings: ["— add your reflection here —"],
+    learnings: [],
   },
   {
     slug: "placement-guarantee-courses",

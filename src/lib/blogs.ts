@@ -180,9 +180,15 @@ const getPostWordCount = (post: Omit<BlogPost, "readTime">) =>
     .flatMap((section) => section.paragraphs)
     .join(" ");
 
-export const blogPosts: BlogPost[] = rawBlogPosts.map((post) => ({
-  ...post,
-  readTime: computeReadingTime(getPostWordCount(post)),
-}));
+// The local posts above are unwritten drafts. They stay out of the site (and out of the
+// pre-rendered HTML) until they have real content; published writing comes from Sanity.
+const SHOW_LOCAL_DRAFTS = false;
+
+export const blogPosts: BlogPost[] = SHOW_LOCAL_DRAFTS
+  ? rawBlogPosts.map((post) => ({
+      ...post,
+      readTime: computeReadingTime(getPostWordCount(post)),
+    }))
+  : [];
 
 export const blogPostBySlug = new Map(blogPosts.map((post) => [post.slug, post]));

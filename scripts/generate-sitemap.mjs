@@ -17,14 +17,8 @@ const CASE_STUDY_SLUGS = [
   "competency-guardrails",
 ];
 
-const LOCAL_BLOG_SLUGS = [
-  "finding-signal-in-noisy-product-metrics",
-  "building-roadmaps-with-real-tradeoffs",
-  "when-user-feedback-conflicts-with-data",
-  "designing-mvps-that-teams-can-actually-ship",
-  "retention-work-before-growth-spend",
-  "making-decisions-with-incomplete-information",
-];
+// Local draft posts are not published (see src/lib/blogs.ts); only Sanity posts are listed.
+const LOCAL_BLOG_SLUGS = [];
 
 const projectId = process.env.VITE_SANITY_PROJECT_ID ?? "oghsj01f";
 const dataset = process.env.VITE_SANITY_DATASET ?? "production";

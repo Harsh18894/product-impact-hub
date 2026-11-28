@@ -34,6 +34,10 @@ const ReadMyBlog = () => {
 
   const recentPosts = posts.slice(0, 3);
 
+  if (recentPosts.length === 0) {
+    return null;
+  }
+
   return (
     <section ref={ref} id="writing" className="section-padding">
       <div className="container-narrow">

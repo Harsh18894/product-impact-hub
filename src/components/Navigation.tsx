@@ -17,7 +17,6 @@ const Navigation = () => {
   const navItems = [
     { label: "Case Studies", href: "/case-studies" },
     { label: "Career", href: "/#career" },
-    { label: "Writing", href: "/#writing" },
     { label: "About", href: "/#about" },
   ];
 
