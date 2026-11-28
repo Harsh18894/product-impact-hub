@@ -1,6 +1,21 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/v3",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/v3/case-studies/:slug",
+      "destination": "/case-studies/:slug",
+      "permanent": true
+    }
+  ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/blog/:slug",
+      "destination": "/spa.html"
+    }
   ]
 }

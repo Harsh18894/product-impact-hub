@@ -15,6 +15,9 @@ import {
   type SanityPortableTextBlock,
 } from "@/lib/sanity";
 import SEO from "@/components/SEO";
+import Bye from "@/components/v3/Bye";
+import Nav from "@/components/v3/Nav";
+import { HOME } from "@/lib/site";
 
 type BlogPostLocationState = {
   fromBlogSection?: boolean;
@@ -325,7 +328,8 @@ const BlogPost = () => {
   const ogImage = isSanityBlogPost(post) && post.imageUrl ? post.imageUrl : "/og/home.png";
 
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen bg-background pt-16">
+      <Nav home={HOME} solid />
       <SEO
         title={`${post.title} | Harsh Deep Singh`}
         description={post.excerpt}
@@ -406,6 +410,7 @@ const BlogPost = () => {
           </div>
         </div>
       </section>
+      <Bye home={HOME} />
     </main>
   );
 };

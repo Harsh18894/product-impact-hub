@@ -12,6 +12,8 @@ interface SEOProps {
   type?: "website" | "profile" | "article";
   publishedTime?: string;
   jsonLd?: Record<string, unknown>;
+  /** Keep the page out of search results (e.g. the 404 page). */
+  noindex?: boolean;
 }
 
 const SEO = ({
@@ -22,6 +24,7 @@ const SEO = ({
   type = "website",
   publishedTime,
   jsonLd,
+  noindex = false,
 }: SEOProps) => {
   const url = `${SITE_URL}${path}`;
   const absoluteImage = image.startsWith("http") ? image : `${SITE_URL}${image}`;
@@ -31,6 +34,7 @@ const SEO = ({
       <title>{title}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={url} />
+      {noindex ? <meta name="robots" content="noindex" /> : null}
 
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />

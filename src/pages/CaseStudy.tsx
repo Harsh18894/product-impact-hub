@@ -1,160 +1,216 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link, Navigate, useParams } from "react-router-dom";
 
-import Footer from "@/components/Footer";
+import Bye from "@/components/v3/Bye";
+import Nav from "@/components/v3/Nav";
 import SEO from "@/components/SEO";
-import CaseStudyIllustration from "@/components/illustrations/CaseStudyIllustration";
-import { caseStudies, caseStudyBySlug } from "@/lib/caseStudies";
+import { caseStudyBySlug } from "@/lib/caseStudies";
+import { caseStudyMeta } from "@/lib/caseStudyMeta";
+import { HOME, caseStudyPath } from "@/lib/site";
+import { workCards } from "@/lib/work";
 
+const pad = (n: number) => String(n).padStart(2, "0");
+
+const focus =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-violet focus-visible:ring-offset-2";
+
+/** A body row on the rule: the heading left of it, the content right of it. */
+const Row = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <section className="grid gap-4 border-t border-v3-hairline py-10 md:grid-cols-2 md:gap-0 md:py-14">
+    <h2 className="text-[clamp(22px,2vw,30px)] font-normal leading-tight tracking-[-0.025em] md:pr-[var(--v3-gutter)] md:text-right">
+      {title}
+    </h2>
+    <div className="max-w-[62ch] text-[17px] leading-relaxed md:pl-[var(--v3-gutter)]">{children}</div>
+  </section>
+);
+
+/**
+ * /case-studies/:slug: one Internshala case study (docs/redesign-plan.md).
+ * A light "evidence" page hung on Evenkeel's vertical rule, with a 60-second summary up top
+ * for readers who stop there, and a dark hand-off to the next case study at the end.
+ */
 const CaseStudy = () => {
   const { slug } = useParams<{ slug: string }>();
   const study = slug ? caseStudyBySlug.get(slug) : undefined;
+  const card = workCards.find((c) => c.slug === slug);
+  const meta = slug ? caseStudyMeta[slug] : undefined;
+  if (!study || !card || !meta) return <Navigate to="/404" replace />;
 
-  if (!study) {
-    return <Navigate to="/404" replace />;
-  }
-
-  const index = caseStudies.findIndex((s) => s.slug === study.slug);
-  const prev = caseStudies[(index - 1 + caseStudies.length) % caseStudies.length];
-  const next = caseStudies[(index + 1) % caseStudies.length];
-
-  const sections: { heading: string; body: string | string[]; ordered?: boolean }[] = [
-    { heading: "Context", body: study.context },
-    { heading: "Problem", body: study.problem },
-    { heading: "Why This Was Hard", body: study.whyHard },
-    { heading: "My Approach", body: study.whatIDid, ordered: true },
-    { heading: "The Solution", body: study.solution },
-    { heading: "Impact", body: study.impact },
-    { heading: "What I'd Do Differently", body: study.learnings },
-  ];
+  const index = workCards.indexOf(card);
+  const next = workCards[(index + 1) % workCards.length];
+  const nextStudy = caseStudyBySlug.get(next.slug);
 
   return (
-    <main className="min-h-screen bg-background">
+    <div className="min-h-screen bg-v3-paper font-grotesk text-v3-ink">
       <SEO
         title={`${study.title} | Harsh Deep Singh`}
         description={study.preview}
-        path={`/case-studies/${study.slug}`}
+        path={caseStudyPath(study.slug)}
         image={`/og/${study.slug}.png`}
+        type="article"
       />
-      <article className="section-padding">
-        <div className="container-narrow">
-          <Link
-            to="/case-studies"
-            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to case studies
-          </Link>
+      <Nav home={HOME} solid />
 
-          <div className="mt-8 grid md:grid-cols-[1fr_240px] gap-8 items-stretch">
-            <div>
-              <span
-                className="block text-sm font-medium tracking-wide uppercase"
-                style={{ color: study.theme.colors[0] }}
-              >
-                {study.category}
-              </span>
-              <h1 className="text-3xl md:text-5xl font-bold text-foreground mt-3 max-w-3xl text-balance">
+      <main>
+        {/* Header */}
+        <header className="px-[var(--v3-gutter)] pb-12 pt-28 md:pt-32">
+          <a href={`${HOME}#work`} className={`text-[15px] text-v3-label transition-colors hover:text-v3-ink ${focus}`}>
+            &larr; Selected work
+          </a>
+
+          <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-0">
+            <div className="md:border-r md:border-v3-ink md:pr-[var(--v3-gutter)]">
+              <p className="text-[13px] text-v3-label">
+                Case study {pad(index + 1)} / {pad(workCards.length)} &nbsp;·&nbsp; {study.category}
+              </p>
+              <h1 className="mt-5 text-[clamp(36px,4.4vw,72px)] font-normal leading-[1] tracking-[-0.045em]">
                 {study.title}
               </h1>
-              <p className="text-lg text-muted-foreground mt-4 max-w-2xl">{study.preview}</p>
-
-              <div className="flex flex-wrap gap-3 mt-8">
-                {study.metrics.map((metric) => (
-                  <span
-                    key={metric}
-                    className="text-sm font-medium text-foreground bg-secondary px-4 py-2 rounded-md"
-                  >
-                    {metric}
-                  </span>
-                ))}
-              </div>
+              <p className="mt-6 max-w-[48ch] text-[18px] leading-snug text-v3-label">{study.preview}</p>
             </div>
 
-            <div className="relative hidden md:block overflow-hidden rounded-lg min-h-[220px]">
-              <div
-                className="absolute inset-0"
-                style={{
-                  background: `linear-gradient(135deg, color-mix(in srgb, ${study.theme.colors[0]} 12%, transparent), color-mix(in srgb, ${study.theme.colors[1]} 6%, transparent))`,
-                }}
-              />
-              <CaseStudyIllustration
-                variant={study.theme.illustration}
-                colors={study.theme.colors}
-                className="absolute inset-0 w-full h-full"
-              />
+            <div className="flex flex-col justify-end md:pl-[var(--v3-gutter)]">
+              {card.stat.before && (
+                <span className="relative w-fit text-[clamp(24px,2.2vw,34px)] tabular-nums tracking-[-0.02em] text-v3-label">
+                  {card.stat.before}
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-[-0.1em] top-[55%] h-[0.075em] -translate-y-1/2 bg-v3-red"
+                  />
+                  <span className="sr-only"> before, now</span>
+                </span>
+              )}
+              <span className="block text-[clamp(80px,10vw,168px)] font-medium tabular-nums leading-[0.88] tracking-[-0.055em] text-v3-violet">
+                {card.stat.after}
+              </span>
+              <span className="mt-2 text-[16px] text-v3-label">{card.stat.label}</span>
+              <p className="mt-8 border-l-2 border-v3-violet pl-3 text-[19px] leading-snug">
+                <span className="block text-[12px] uppercase tracking-[0.08em] text-v3-label">The call</span>
+                {card.call}
+              </p>
             </div>
           </div>
+        </header>
 
-          <div className="mt-12 space-y-10 max-w-[68ch]">
-            {sections.map((section) => (
-              <div key={section.heading}>
-                <h2 className="text-sm font-semibold text-foreground uppercase tracking-wide mb-3">
-                  {section.heading}
-                </h2>
-                {typeof section.body === "string" ? (
-                  <p className="text-muted-foreground leading-relaxed">{section.body}</p>
-                ) : section.ordered ? (
-                  <ol className="space-y-2">
-                    {section.body.map((item, i) => (
-                      <li key={i} className="flex items-start gap-3 text-muted-foreground leading-relaxed">
-                        <span className="text-xs font-medium text-indigo-text mt-1">{i + 1}.</span>
-                        {item}
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <ul className="space-y-2">
-                    {section.body.map((item, i) => (
-                      <li key={i} className="flex items-start gap-3 text-muted-foreground leading-relaxed">
-                        <span className="w-1.5 h-1.5 rounded-full bg-teal mt-2 shrink-0" />
+        {/* In 60 seconds */}
+        <section aria-labelledby="tldr-title" className="px-[var(--v3-gutter)]">
+          <div className="rounded-[24px] bg-v3-sheet p-6 md:p-9">
+            <h2 id="tldr-title" className="text-[13px] uppercase tracking-[0.08em] text-v3-label">
+              In 60 seconds
+            </h2>
+            <dl className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-4">
+              <div>
+                <dt className="text-[13px] text-v3-label">My role</dt>
+                <dd className="mt-1 text-[16px] leading-snug">{meta.role}</dd>
+                {meta.when && (
+                  <>
+                    <dt className="mt-4 text-[13px] text-v3-label">When</dt>
+                    <dd className="mt-1 text-[16px] leading-snug">{meta.when}</dd>
+                  </>
+                )}
+              </div>
+              <div>
+                <dt className="text-[13px] text-v3-label">The problem</dt>
+                <dd className="mt-1 text-[16px] leading-snug">{meta.problem}</dd>
+              </div>
+              <div>
+                <dt className="text-[13px] text-v3-label">The call</dt>
+                <dd className="mt-1 text-[16px] leading-snug">{card.call}</dd>
+              </div>
+              <div>
+                <dt className="text-[13px] text-v3-label">The result</dt>
+                <dd className="mt-1">
+                  <ul className="flex flex-col gap-1.5 text-[16px] leading-snug">
+                    {study.impact.slice(0, 3).map((item) => (
+                      <li key={item} className="flex gap-2">
+                        <span aria-hidden className="text-v3-violet">&rarr;</span>
                         {item}
                       </li>
                     ))}
                   </ul>
-                )}
+                </dd>
               </div>
-            ))}
+            </dl>
           </div>
+        </section>
 
-          <div className="mt-16 pt-8 border-t border-border grid sm:grid-cols-2 gap-4">
-            <Link
-              to={`/case-studies/${prev.slug}`}
-              className="group p-5 border border-border rounded-lg hover:border-indigo/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span className="text-xs text-muted-foreground uppercase tracking-wide">Previous</span>
-              <div className="mt-1 flex items-center gap-2 font-medium text-foreground">
-                <ArrowLeft className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5" />
-                {prev.title}
-              </div>
-            </Link>
-            <Link
-              to={`/case-studies/${next.slug}`}
-              className="group p-5 border border-border rounded-lg hover:border-indigo/50 transition-colors sm:text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span className="text-xs text-muted-foreground uppercase tracking-wide">Next</span>
-              <div className="mt-1 flex items-center gap-2 font-medium text-foreground sm:justify-end">
-                {next.title}
-                <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
-              </div>
-            </Link>
-          </div>
+        {/* The full story, on the rule */}
+        <div className="relative mt-16 px-[var(--v3-gutter)] pb-[clamp(72px,12vh,140px)]">
+          <span aria-hidden className="absolute bottom-[clamp(72px,12vh,140px)] left-1/2 top-0 hidden w-px bg-v3-ink md:block" />
 
-          <div className="mt-12 p-6 md:p-8 bg-indigo text-indigo-foreground rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <p className="font-medium">Have a similar problem you're working through?</p>
-            <a
-              href="/#contact"
-              className="inline-flex items-center gap-2 bg-indigo-foreground text-indigo px-5 py-2.5 rounded-md font-medium hover:opacity-90 transition-opacity shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              Get in touch
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-          </div>
+          <Row title="Context">
+            <p>{study.context}</p>
+          </Row>
+          <Row title="The problem">
+            <p>{study.problem}</p>
+          </Row>
+          <Row title="Why it was hard">
+            <p>{study.whyHard}</p>
+          </Row>
+          <Row title="What I did">
+            <ol className="flex flex-col gap-4">
+              {study.whatIDid.map((step, i) => (
+                <li key={step} className="grid grid-cols-[2.2rem_1fr]">
+                  <span className="pt-0.5 text-[13px] tabular-nums text-v3-label">{pad(i + 1)}</span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </Row>
+          <Row title="The solution">
+            <p>{study.solution}</p>
+          </Row>
+          <Row title="Impact">
+            <ul>
+              {study.impact.map((item) => (
+                <li
+                  key={item}
+                  className="flex gap-3 border-b border-v3-hairline py-3 text-[18px] leading-snug first:pt-0 last:border-b-0"
+                >
+                  <span aria-hidden className="text-v3-violet">&rarr;</span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </Row>
+          {study.learnings.length > 0 && (
+            <Row title="What I’d do differently">
+              <ol className="flex flex-col gap-3">
+                {study.learnings.map((lesson, i) => (
+                  <li key={lesson} className="rounded-[16px] bg-v3-sheet p-5">
+                    <span className="text-[13px] tabular-nums text-v3-red">{pad(i + 1)}</span>
+                    <p className="mt-1">{lesson}</p>
+                  </li>
+                ))}
+              </ol>
+            </Row>
+          )}
         </div>
-      </article>
 
-      <Footer />
-    </main>
+        {/* Next */}
+        <section className="bg-v3-stage px-[var(--v3-gutter)] py-[clamp(72px,12vh,140px)] text-v3-mist">
+          <p className="text-[13px] uppercase tracking-[0.08em] text-v3-dim">Next case study</p>
+          <Link
+            to={caseStudyPath(next.slug)}
+            className="group mt-4 inline-flex max-w-[22ch] items-baseline gap-4 text-[clamp(44px,6.4vw,104px)] font-medium leading-[0.95] tracking-[-0.05em] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-violet focus-visible:ring-offset-2 focus-visible:ring-offset-v3-stage"
+          >
+            <span>
+              {next.title}
+              <span aria-hidden className="ml-3 inline-block text-v3-violet transition-transform group-hover:translate-x-3">
+                &rarr;
+              </span>
+            </span>
+          </Link>
+          {nextStudy && <p className="mt-4 max-w-[52ch] text-[17px] text-v3-dim">{nextStudy.preview}</p>}
+          <a
+            href={`${HOME}#work`}
+            className="mt-12 inline-block text-[15px] text-v3-dim transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-violet focus-visible:ring-offset-2 focus-visible:ring-offset-v3-stage"
+          >
+            &larr; All selected work
+          </a>
+        </section>
+      </main>
+      <Bye home={HOME} />
+    </div>
   );
 };
 

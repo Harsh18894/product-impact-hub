@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
+import Bye from "@/components/v3/Bye";
+import Nav from "@/components/v3/Nav";
+import { HOME } from "@/lib/site";
 import WritingThumbnail from "@/components/illustrations/WritingThumbnail";
 import { blogPosts } from "@/lib/blogs";
 import { fetchBlogPosts, isSanityBlogPost, type BlogListPost } from "@/lib/sanity";
@@ -32,7 +34,8 @@ const WritingIndex = () => {
   }, []);
 
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen bg-background pt-16">
+      <Nav home={HOME} solid />
       <SEO
         title="Writing | Harsh Deep Singh"
         description="Notes on product thinking, trade-offs, growth, and execution."
@@ -60,6 +63,10 @@ const WritingIndex = () => {
               Notes on product thinking, trade-offs, growth, and execution.
             </p>
           </div>
+
+          {posts.length === 0 && (
+            <p className="text-muted-foreground">New posts are on the way.</p>
+          )}
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {posts.map((post) => (
@@ -110,7 +117,7 @@ const WritingIndex = () => {
         </div>
       </section>
 
-      <Footer />
+      <Bye home={HOME} />
     </main>
   );
 };

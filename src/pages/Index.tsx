@@ -1,47 +1,52 @@
-import Navigation from "@/components/Navigation";
-import Hero from "@/components/Hero";
-import MetricsSnapshot from "@/components/MetricsSnapshot";
-import CaseStudies from "@/components/CaseStudies";
-import CareerTimeline from "@/components/CareerTimeline";
-import HowIThink from "@/components/HowIThink";
-import ReadMyBlog from "@/components/ReadMyBlog";
-import About from "@/components/About";
-import WorkWithMe from "@/components/WorkWithMe";
-import Contact from "@/components/Contact";
-import Footer from "@/components/Footer";
+import AiLab from "@/components/v3/AiLab";
+import Arc from "@/components/v3/Arc";
+import Bye from "@/components/v3/Bye";
+import Ledger from "@/components/v3/Ledger";
+import LetsTalk from "@/components/v3/LetsTalk";
+import Nav from "@/components/v3/Nav";
+import Opening from "@/components/v3/Opening";
+import Principle from "@/components/v3/Principle";
+import SelectedWork from "@/components/v3/SelectedWork";
+import Statement from "@/components/v3/Statement";
+import WrongCalls from "@/components/v3/WrongCalls";
 import SEO from "@/components/SEO";
+import { CONTACT } from "@/lib/contact";
 
-const Index = () => {
-  return (
-    <div className="min-h-screen bg-background">
-      <SEO
-        title="Harsh Deep Singh — Product Manager | PMF, Growth & Monetization"
-        description="Product Manager. I took a failing high-ticket edtech offering to 1,000+ payments a month by finding what the data was already saying. Case studies on PMF, funnel conversion, and retention."
-        path="/"
-        image="/og/home.png"
-        type="profile"
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "Person",
-          name: "Harsh Deep Singh",
-          jobTitle: "Senior Product Manager",
-          url: "https://product-impact-hub-sage.vercel.app/",
-          sameAs: ["https://www.linkedin.com/in/harsh-d-singh/"],
-        }}
-      />
-      <Navigation />
-      <Hero />
-      <MetricsSnapshot />
-      <CaseStudies />
-      <CareerTimeline />
-      <HowIThink />
-      <ReadMyBlog />
-      <About />
-      <WorkWithMe />
-      <Contact />
-      <Footer />
-    </div>
-  );
-};
+/**
+ * The homepage (docs/redesign-plan.md): dark sections are where Harsh speaks, light
+ * sections hold the evidence.
+ */
+const Index = () => (
+  <div className="min-h-screen bg-v3-stage">
+    <SEO
+      title="Harsh Deep Singh — Product Manager | 0→1, Monetization & AI"
+      description="Product manager. I took a product that had already failed once to ₹1–2 crore a month, then built the AI-led product that replaced it. Case studies, two solo-built AI products, and the calls I got wrong."
+      path="/"
+      image="/og/home.png"
+      type="profile"
+      jsonLd={{
+        "@context": "https://schema.org",
+        "@type": "Person",
+        name: "Harsh Deep Singh",
+        jobTitle: "Senior Product Manager",
+        url: "https://product-impact-hub-sage.vercel.app/",
+        sameAs: [CONTACT.linkedin, CONTACT.github],
+      }}
+    />
+    <Nav />
+    <main>
+      <Opening />
+      <Statement />
+      <Ledger />
+      <SelectedWork />
+      <Arc />
+      <AiLab />
+      <WrongCalls />
+      <Principle />
+      <LetsTalk />
+    </main>
+    <Bye />
+  </div>
+);
 
 export default Index;

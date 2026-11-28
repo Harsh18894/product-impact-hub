@@ -6,13 +6,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite-react-ssg build",
-    "postbuild": "node scripts/generate-sitemap.mjs",
+    "postbuild": "node scripts/generate-sitemap.mjs && node scripts/make-spa-shell.mjs",
     "build:dev": "vite build --mode development",
     "generate-og-images": "node scripts/generate-og-images.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/host-grotesk": "^5.3.0",
+    "@fontsource/gabarito": "^5.3.0",
     "@vercel/analytics": "^2.0.1",
     "framer-motion": "^12.24.12",
     "lucide-react": "^0.462.0",

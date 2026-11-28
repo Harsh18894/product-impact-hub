@@ -76,6 +76,24 @@
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+
+    /* v3 redesign (docs/redesign-plan.md). Light = evidence, dark = voice.
+       RGB channels so Tailwind opacity modifiers (bg-v3-stage/85) work. */
+    --v3-paper: 255 255 255;
+    --v3-ink: 11 11 11;
+    --v3-sheet: 242 242 242;
+    --v3-label: 107 107 107;
+    --v3-hairline: 218 218 218;
+    --v3-stage: 13 12 17;
+    --v3-card: 31 29 38;
+    --v3-mist: 239 238 244;
+    --v3-dim: 170 167 180;
+    /* violet = after / my work / links; red = before / struck out. */
+    --v3-violet: 108 60 255;
+    /* violet-soft: small violet text on the dark stage (violet itself is only 3.4:1 there). */
+    --v3-violet-soft: 157 123 255;
+    --v3-red: 209 42 30;
+    --v3-gutter: clamp(16px, 3.4vw, 48px);
   }
 
   .dark {

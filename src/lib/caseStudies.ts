@@ -1,10 +1,3 @@
-import type { CaseStudyIllustrationVariant } from "@/components/illustrations/CaseStudyIllustration";
-
-export interface CaseStudyTheme {
-  colors: [string, string];
-  illustration: CaseStudyIllustrationVariant;
-}
-
 export interface CaseStudy {
   slug: string;
   title: string;
@@ -18,13 +11,11 @@ export interface CaseStudy {
   solution: string;
   impact: string[];
   learnings: string[];
-  theme: CaseStudyTheme;
 }
 
 export const caseStudies: CaseStudy[] = [
   {
     slug: "career-launchpad",
-    theme: { colors: ["hsl(var(--teal))", "hsl(var(--indigo))"], illustration: "funnel-growth" },
     title: "Career Launchpad: Rebuilding Monetization From the Ground Up",
     category: "Monetization / 0-to-1 PLG Product",
     preview:
@@ -51,11 +42,10 @@ export const caseStudies: CaseStudy[] = [
       "Weekly active learners up 40%",
       "33% of learners used two or more AI features",
     ],
-    learnings: ["— add your reflection here —"],
+    learnings: [],
   },
   {
     slug: "placement-guarantee-courses",
-    theme: { colors: ["hsl(var(--indigo))", "hsl(var(--teal))"], illustration: "pmf-convergence" },
     title:
       "Finding Product-Market Fit: From Job-Oriented Specializations to Placement Guarantee Courses",
     category: "Product-Market Fit / 0-to-1 Product Discovery",
@@ -91,7 +81,6 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "growth-funnel-overhaul",
-    theme: { colors: ["hsl(var(--indigo))", "hsl(var(--teal))"], illustration: "conversion-funnel" },
     title: "The Growth Funnel Overhaul",
     category: "Conversion Optimization / Funnel & Growth",
     preview:
@@ -128,7 +117,6 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "rebuilding-the-learning-experience",
-    theme: { colors: ["hsl(var(--teal))", "hsl(var(--indigo))"], illustration: "user-journey" },
     title: "Rebuilding the Learning Experience",
     category: "Product Design / Engagement & Retention",
     preview:
@@ -162,7 +150,6 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "competency-guardrails",
-    theme: { colors: ["hsl(var(--indigo))", "hsl(var(--teal))"], illustration: "quality-filter" },
     title: "Value Funnel Overhaul and Competency Guardrails",
     category: "Outcomes & Systems / Quality vs. Volume",
     preview:

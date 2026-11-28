@@ -1,111 +1,202 @@
-// One-time (re-run manually when copy changes) OG card generator.
-// Renders simple branded SVG cards and rasterizes them to PNG via sharp —
-// no headless browser dependency, safe to run in any sandboxed build.
-import { mkdir, writeFile } from "node:fs/promises";
+// Social preview (OG) card generator. Re-run manually when copy changes:
+//   npm run generate-og-images
+// Each card is a small HTML page rendered to a 1200×630 PNG by headless Chrome, so the cards
+// use the site's real fonts (self-hosted, from node_modules) and the real portrait.
+// Chrome is found automatically on macOS and Linux; set CHROME_PATH to override.
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import sharp from "sharp";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const outDir = path.join(__dirname, "..", "public", "og");
-
-const COLORS = {
-  background: "#FAF8F4",
-  foreground: "#1A1A1A",
-  muted: "#737065",
-  accent: "#F59E0B",
-};
+const root = path.join(__dirname, "..");
+const outDir = path.join(root, "public", "og");
 
 const WIDTH = 1200;
 const HEIGHT = 630;
 
+const fileUrl = (relative) => pathToFileURL(path.join(root, relative)).href;
+const FONTS = {
+  grotesk: fileUrl("node_modules/@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2"),
+  display: fileUrl("node_modules/@fontsource/gabarito/files/gabarito-latin-800-normal.woff2"),
+};
+const PORTRAIT = fileUrl("public/portrait-circle.webp");
+
+// Card copy. Case-study numbers mirror src/lib/work.ts; change both together.
 const cards = [
-  { file: "home", eyebrow: "HARSH DEEP SINGH · SENIOR PRODUCT MANAGER", headline: "I find what the data was already telling us." },
-  { file: "case-studies", eyebrow: "SELECTED WORK", headline: "Case Studies" },
+  { file: "home", kind: "name" },
+  { file: "about", kind: "about" },
   {
-    file: "career-launchpad",
-    eyebrow: "MONETIZATION · 0→1 PLG PRODUCT",
-    headline: "Career Launchpad: Rebuilding Monetization From the Ground Up",
-  },
-  {
-    file: "placement-guarantee-courses",
-    eyebrow: "PRODUCT-MARKET FIT",
-    headline: "Finding PMF: From Job-Oriented Specializations to Placement Guarantee Courses",
+    file: "case-studies",
+    kicker: "Selected work",
+    title: "Five product case studies, and the calls I got wrong",
   },
   {
     file: "growth-funnel-overhaul",
-    eyebrow: "CONVERSION OPTIMIZATION",
-    headline: "The Growth Funnel Overhaul",
+    kicker: "Case study · Conversion",
+    title: "The growth funnel",
+    before: "0.05%",
+    after: "2%",
+    label: "payment rate",
+  },
+  {
+    file: "placement-guarantee-courses",
+    kicker: "Case study · Product–market fit",
+    title: "Placement Guarantee Courses",
+    before: "60–80",
+    after: "1,000+",
+    label: "payments a month",
   },
   {
     file: "rebuilding-the-learning-experience",
-    eyebrow: "PRODUCT DESIGN · RETENTION",
-    headline: "Rebuilding the Learning Experience",
+    kicker: "Case study · Engagement",
+    title: "The learning experience",
+    before: "70%",
+    after: "99%",
+    label: "start the first module",
   },
   {
     file: "competency-guardrails",
-    eyebrow: "OUTCOMES & SYSTEMS",
-    headline: "Value Funnel Overhaul and Competency Guardrails",
+    kicker: "Case study · Quality vs. volume",
+    title: "Competency guardrails",
+    before: "5–6",
+    after: "15–20",
+    label: "placements a month",
+  },
+  {
+    file: "career-launchpad",
+    kicker: "Case study · 0→1 monetization",
+    title: "Career Launchpad",
+    after: "1,000",
+    label: "paid learners in 2 months",
+  },
+  {
+    file: "lab-hachi",
+    kicker: "AI product · solo build",
+    title: "Hachi",
+    line: "An AI career coach that has to show where every recommendation came from.",
+  },
+  {
+    file: "lab-gist",
+    kicker: "AI product · solo build",
+    title: "Gist",
+    line: "A product-intelligence copilot that shows its work.",
   },
 ];
 
-const escapeXml = (text) =>
-  text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+const escapeHtml = (text = "") =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const wrapText = (text, maxCharsPerLine) => {
-  const words = text.split(" ");
-  const lines = [];
-  let current = "";
+const base = `
+@font-face { font-family: "Grotesk"; src: url("${FONTS.grotesk}") format("woff2"); font-weight: 300 800; }
+@font-face { font-family: "Display"; src: url("${FONTS.display}") format("woff2"); font-weight: 800; }
+* { margin: 0; box-sizing: border-box; }
+html, body { width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; }
+body { background: #0d0c11; color: #efeef4; font-family: "Grotesk", sans-serif; padding: 56px 64px;
+  display: flex; flex-direction: column; }
+.top { display: flex; justify-content: space-between; align-items: center; font-size: 22px; }
+.mark { border: 1.5px solid #efeef4; padding: 6px 12px 7px; font-weight: 600; letter-spacing: -0.01em; }
+.kicker { color: #aaa7b4; }
+.dot { color: #6c3cff; }
+.bottom { margin-top: auto; }
+h1 { font-weight: 500; letter-spacing: -0.045em; line-height: 0.95; color: #fff; }
+.stat { display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; }
+.after { white-space: nowrap; font-weight: 500; letter-spacing: -0.055em; line-height: 0.85; color: #6c3cff; }
+.before { position: relative; display: inline-block; font-size: 34px; color: #aaa7b4; }
+.before::after { content: ""; position: absolute; left: -4px; right: -4px; top: 56%; height: 3px; background: #d12a1e; }
+.label { margin-top: 10px; font-size: 24px; color: #aaa7b4; text-align: right; }
+`;
 
-  for (const word of words) {
-    const next = current ? `${current} ${word}` : word;
-    if (next.length > maxCharsPerLine && current) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = next;
-    }
+const page = (inner) => `<!doctype html><html><head><meta charset="utf-8"><style>${base}</style></head><body>${inner}</body></html>`;
+
+const top = (kicker) =>
+  `<div class="top"><span class="mark">Harsh Deep Singh</span>${kicker ? `<span class="kicker">${escapeHtml(kicker)}</span>` : ""}</div>`;
+
+const render = (card) => {
+  if (card.kind === "name") {
+    return page(`${top("Product Manager · 0→1, monetization & AI")}
+      <div class="bottom" style="display:flex;align-items:baseline">
+        <span style="font-family:Display;font-weight:800;font-size:250px;letter-spacing:-0.045em;line-height:0.8;color:#fff">Harsh</span>
+        <img src="${PORTRAIT}" style="width:166px;height:166px;border-radius:50%;object-fit:cover;margin-left:10px" />
+      </div>
+      <p style="margin-top:34px;font-size:30px;line-height:1.25;max-width:30ch">I took a product that had already failed to ₹1–2 crore a month, then built the AI-led one that replaced it.</p>`);
   }
-  if (current) lines.push(current);
-  return lines;
+  if (card.kind === "about") {
+    return page(`${top("About")}
+      <div class="bottom" style="display:flex;align-items:flex-end;justify-content:space-between;gap:48px">
+        <div>
+          <h1 style="font-size:104px">Harsh Deep Singh<span class="dot">.</span></h1>
+          <p style="margin-top:24px;font-size:28px;color:#aaa7b4;max-width:32ch">Engineer, teacher, product manager. Six years taking product lines through PMF, growth, decline and rebuild.</p>
+        </div>
+        <img src="${PORTRAIT}" style="width:230px;height:230px;border-radius:50%;object-fit:cover;flex:none" />
+      </div>`);
+  }
+  if (card.after) {
+    return page(`${top(card.kicker)}
+      <div class="bottom stat">
+        <h1 style="font-size:84px;max-width:11ch">${escapeHtml(card.title)}<span class="dot">.</span></h1>
+        <div style="text-align:right">
+          ${card.before ? `<span class="before">${escapeHtml(card.before)}</span>` : ""}
+          <div class="after" style="font-size:${card.after.length <= 4 ? 168 : card.after.length <= 6 ? 136 : 116}px">${escapeHtml(card.after)}</div>
+          <div class="label">${escapeHtml(card.label)}</div>
+        </div>
+      </div>`);
+  }
+  return page(`${top(card.kicker)}
+    <div class="bottom">
+      <h1 style="font-size:${card.line ? 180 : 88}px;max-width:${card.line ? "none" : "16ch"}">${escapeHtml(card.title)}<span class="dot">.</span></h1>
+      ${card.line ? `<p style="margin-top:28px;font-size:32px;line-height:1.25;max-width:34ch">${escapeHtml(card.line)}</p>` : ""}
+    </div>`);
 };
 
-const buildSvg = ({ eyebrow, headline }) => {
-  const lines = wrapText(headline, 28);
-  const lineHeight = 66;
-  const fontSize = 52;
-  const startY = HEIGHT / 2 - ((lines.length - 1) * lineHeight) / 2;
-
-  const headlineTspans = lines
-    .map(
-      (line, index) =>
-        `<tspan x="96" y="${startY + index * lineHeight}">${escapeXml(line)}</tspan>`,
-    )
-    .join("");
-
-  return `
-<svg width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
-  <rect width="${WIDTH}" height="${HEIGHT}" fill="${COLORS.background}" />
-  <rect x="0" y="0" width="16" height="${HEIGHT}" fill="${COLORS.accent}" />
-  <text x="96" y="120" font-family="Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="2" fill="${COLORS.accent}">${escapeXml(eyebrow)}</text>
-  <text font-family="Arial, sans-serif" font-size="${fontSize}" font-weight="700" fill="${COLORS.foreground}">${headlineTspans}</text>
-  <text x="96" y="${HEIGHT - 64}" font-family="Arial, sans-serif" font-size="24" font-weight="500" fill="${COLORS.muted}">Harsh Deep Singh · Product Manager</text>
-</svg>`;
+const findChrome = () => {
+  const candidates = [
+    process.env.CHROME_PATH,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "/opt/pw-browsers/chromium",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+  ].filter(Boolean);
+  const found = candidates.find((candidate) => existsSync(candidate));
+  if (!found) throw new Error("No Chrome found. Set CHROME_PATH to a Chrome or Chromium binary.");
+  return found;
 };
 
 async function main() {
+  const chrome = findChrome();
+  const work = await mkdtemp(path.join(os.tmpdir(), "og-"));
   await mkdir(outDir, { recursive: true });
-
-  for (const card of cards) {
-    const svg = buildSvg(card);
-    const buffer = await sharp(Buffer.from(svg)).png().toBuffer();
-    const outPath = path.join(outDir, `${card.file}.png`);
-    await writeFile(outPath, buffer);
-    console.log(`Wrote ${outPath}`);
+  try {
+    for (const card of cards) {
+      const htmlPath = path.join(work, `${card.file}.html`);
+      const outPath = path.join(outDir, `${card.file}.png`);
+      await writeFile(htmlPath, render(card));
+      execFileSync(
+        chrome,
+        [
+          "--headless=new",
+          "--disable-gpu",
+          "--no-sandbox",
+          "--hide-scrollbars",
+          "--no-first-run",
+          "--allow-file-access-from-files",
+          `--user-data-dir=${path.join(work, "profile")}`,
+          `--window-size=${WIDTH},${HEIGHT}`,
+          "--force-device-scale-factor=1",
+          "--virtual-time-budget=4000",
+          `--screenshot=${outPath}`,
+          pathToFileURL(htmlPath).href,
+        ],
+        { stdio: "ignore" },
+      );
+      console.log(`Wrote ${path.relative(root, outPath)}`);
+    }
+  } finally {
+    await rm(work, { recursive: true, force: true });
   }
 }
 

@@ -17,14 +17,8 @@ const CASE_STUDY_SLUGS = [
   "competency-guardrails",
 ];
 
-const LOCAL_BLOG_SLUGS = [
-  "finding-signal-in-noisy-product-metrics",
-  "building-roadmaps-with-real-tradeoffs",
-  "when-user-feedback-conflicts-with-data",
-  "designing-mvps-that-teams-can-actually-ship",
-  "retention-work-before-growth-spend",
-  "making-decisions-with-incomplete-information",
-];
+// Local draft posts are not published (see src/lib/blogs.ts); only Sanity posts are listed.
+const LOCAL_BLOG_SLUGS = [];
 
 const projectId = process.env.VITE_SANITY_PROJECT_ID ?? "oghsj01f";
 const dataset = process.env.VITE_SANITY_DATASET ?? "production";
@@ -49,7 +43,9 @@ async function main() {
   const sanitySlugs = await fetchSanitySlugs();
   const blogSlugs = Array.from(new Set([...LOCAL_BLOG_SLUGS, ...sanitySlugs]));
 
-  const staticRoutes = ["/", "/case-studies", "/writing"];
+  // /writing is only worth listing once real posts exist.
+  const staticRoutes = ["/", "/case-studies", "/about", "/lab/hachi", "/lab/gist"];
+  if (blogSlugs.length > 0) staticRoutes.push("/writing");
   const caseStudyRoutes = CASE_STUDY_SLUGS.map((slug) => `/case-studies/${slug}`);
   const blogRoutes = blogSlugs.map((slug) => `/blog/${slug}`);
 
