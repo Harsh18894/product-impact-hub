@@ -45,63 +45,68 @@ const Nav = ({ home = "", solid = false }: { home?: string; solid?: boolean }) =
   const focusRing =
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-violet focus-visible:ring-offset-2 focus-visible:ring-offset-v3-stage";
 
+  // The phone menu is rendered beside the header, not inside it: once the page has scrolled,
+  // the header's backdrop blur makes it the containing block for anything `fixed` inside it,
+  // which shrank the menu's background to the 64px bar. While the menu is open the bar is solid.
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 font-grotesk text-v3-mist transition-colors duration-300 ${
-        scrolled || solid ? "bg-v3-stage/95 backdrop-blur-md" : "bg-transparent"
-      }`}
-    >
-      <nav
-        aria-label="Main"
-        className="flex h-16 items-center justify-between gap-6 px-[var(--v3-gutter)] md:h-[72px]"
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-50 font-grotesk text-v3-mist transition-colors duration-300 ${
+          open ? "bg-v3-stage" : scrolled || solid ? "bg-v3-stage/95 backdrop-blur-md" : "bg-transparent"
+        }`}
       >
-        <a
-          href={home || "#top"}
-          className={`border border-v3-mist/80 px-2.5 py-1 text-[15px] font-semibold leading-none tracking-tight ${focusRing}`}
+        <nav
+          aria-label="Main"
+          className="flex h-16 items-center justify-between gap-6 px-[var(--v3-gutter)] md:h-[72px]"
         >
-          Harsh Deep Singh
-        </a>
+          <a
+            href={home || "#top"}
+            className={`border border-v3-mist/80 px-2.5 py-1 text-[15px] font-semibold leading-none tracking-tight ${focusRing}`}
+          >
+            Harsh Deep Singh
+          </a>
 
-        <div className="hidden items-center gap-8 md:flex">
-          {links.map((link) => (
+          <div className="hidden items-center gap-8 md:flex">
+            {links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className={`text-[15px] text-v3-dim transition-colors hover:text-v3-mist ${focusRing}`}
+              >
+                {link.label}
+              </a>
+            ))}
             <a
-              key={link.href}
-              href={link.href}
+              href={RESUME_HREF}
+              download
               className={`text-[15px] text-v3-dim transition-colors hover:text-v3-mist ${focusRing}`}
             >
-              {link.label}
+              Résumé
             </a>
-          ))}
-          <a
-            href={RESUME_HREF}
-            download
-            className={`text-[15px] text-v3-dim transition-colors hover:text-v3-mist ${focusRing}`}
-          >
-            Résumé
-          </a>
-          <a
-            href={`${home}#contact`}
-            className={`rounded-full bg-v3-violet px-5 py-2.5 text-[15px] font-medium text-white transition-transform hover:-translate-y-0.5 ${focusRing}`}
-          >
-            Let&rsquo;s talk
-          </a>
-        </div>
+            <a
+              href={`${home}#contact`}
+              className={`rounded-full bg-v3-violet px-5 py-2.5 text-[15px] font-medium text-white transition-transform hover:-translate-y-0.5 ${focusRing}`}
+            >
+              Let&rsquo;s talk
+            </a>
+          </div>
 
-        <button
-          type="button"
-          className={`rounded-full border border-v3-mist/40 px-4 py-2 text-sm md:hidden ${focusRing}`}
-          aria-expanded={open}
-          aria-controls="v3-menu"
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? "Close" : "Menu"}
-        </button>
-      </nav>
+          <button
+            type="button"
+            className={`rounded-full border border-v3-mist/40 px-4 py-2 text-sm md:hidden ${focusRing}`}
+            aria-expanded={open}
+            aria-controls="v3-menu"
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? "Close" : "Menu"}
+          </button>
+        </nav>
+      </header>
 
       {open && (
         <div
           id="v3-menu"
-          className="fixed inset-0 top-16 z-40 flex flex-col gap-2 bg-v3-stage px-[var(--v3-gutter)] pt-8 md:hidden"
+          className="fixed inset-0 z-40 flex flex-col gap-2 overflow-y-auto bg-v3-stage px-[var(--v3-gutter)] pb-10 pt-24 font-grotesk text-v3-mist md:hidden"
         >
           {[...links, { label: "Let’s talk", href: `${home}#contact` }].map((link) => (
             <a
@@ -123,7 +128,7 @@ const Nav = ({ home = "", solid = false }: { home?: string; solid?: boolean }) =
           </a>
         </div>
       )}
-    </header>
+    </>
   );
 };
 
