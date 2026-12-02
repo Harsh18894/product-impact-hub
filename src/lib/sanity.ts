@@ -1,5 +1,3 @@
-import type { BlogPost as LocalBlogPost } from "./blogs";
-
 export interface SanityPortableTextSpan {
   _key: string;
   _type: "span";
@@ -152,9 +150,3 @@ export const fetchBlogPostBySlug = async (slug: string) => {
   return post ? normalizePost(post) : null;
 };
 
-export type BlogListPost = SanityBlogPost | LocalBlogPost;
-export type BlogDetailPost = SanityBlogPost | LocalBlogPost;
-
-export const isSanityBlogPost = (
-  post: BlogDetailPost | null | undefined,
-): post is SanityBlogPost => Boolean(post && "body" in post);

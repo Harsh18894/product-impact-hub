@@ -48,5 +48,3 @@ export const education = {
   description: "Founded Neuron (developer club) and Colloquy (debating club).",
 };
 
-export const timelineFraming =
-  "Nine years in edtech, six of them in product. One company for most of it — long enough to launch a product, watch it get shut down, and build the thing that replaced it.";

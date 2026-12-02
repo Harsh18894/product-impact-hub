@@ -76,7 +76,7 @@ const cards = [
     file: "lab-hachi",
     kicker: "AI product · solo build",
     title: "Hachi",
-    line: "An AI career coach that has to show where every recommendation came from.",
+    line: "Your career pal: a free AI career coach that shows where your experience can take you.",
   },
   {
     file: "lab-gist",

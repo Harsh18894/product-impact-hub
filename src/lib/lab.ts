@@ -1,7 +1,7 @@
 /**
  * AI lab projects for the v3 homepage cards and the /lab/:slug pages.
- * Sources: each project's README, Hachi's landing page and evals/baselines/latency-after.md,
- * and Gist's results table. Quote, don't round up; change the source and this together.
+ * Sources: each project's README (Hachi's "Highlights for reviewers" and evals/migration/README.md),
+ * Hachi's landing page, and Gist's results table. Quote, don't round up; change the source and this together.
  */
 
 export type ResultStatus = "pass" | "below" | "measured" | "better" | "worse";
@@ -43,122 +43,143 @@ export const labProjects: LabProject[] = [
     name: "Hachi",
     year: "2026",
     credit: "Designed and built solo, with Claude Code and Cursor.",
-    tagline: "An AI career coach that has to show where every recommendation came from.",
+    tagline: "Your career pal: a free AI career coach that shows where your experience can take you.",
     summary:
-      "Talk through where your career is going and get three specific paths, each traceable to something real in your background, then a week-by-week plan for the one you pick. A second surface reviews your résumé at the bar for your actual stage.",
+      "Hachi reads your résumé, suggests three realistic career directions, and builds a week-by-week plan for the one you pick. It also reviews your résumé, on its own or against a specific job posting. Free, no signup, works on phones, with a fictional sample résumé to try first.",
+    note: "Built mainly for job seekers in India: the homepage demo is a Bengaluru fintech profile with salaries in ₹ LPA, and job-search steps point to LinkedIn, Naukri and iimjobs. It also calibrates salaries for the US, UK, Australia, Canada and Singapore.",
     demo: "https://ai-career-coach-taupe-beta.vercel.app",
     repo: "https://github.com/Harsh18894/ai-career-coach",
-    stack: ["Next.js", "TypeScript", "OpenAI", "Upstash Redis", "Vercel BotId", "Turnstile", "Vitest"],
+    stack: [
+      "Next.js 16 (App Router)",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS v4",
+      "Zod",
+      "OpenAI API",
+      "Upstash Redis",
+      "Vercel",
+      "Vitest",
+    ],
     rule: {
-      title: "It never invents a number.",
-      body: "Turning “worked on billing” into “cut billing latency 40%” reads better, and it is a lie the candidate then has to defend in an interview. Every rewrite is checked in code before it is returned: a figure that isn’t in the candidate’s own words becomes a labelled blank, like [X%], or the finding is thrown out. An eval fails the build if a fabrication gets through.",
+      title: "It never invents an achievement.",
+      body: "Turning “worked on billing” into “cut billing latency 40%” reads better, and it is a lie the candidate then has to defend in an interview. Grounding is enforced in code, not just in prompts: after generation, fabricated numbers, invented work, unverifiable links and ungrounded quotes are rejected. A missing number becomes a blank like [X%] for the candidate to fill in.",
     },
     proof: [
-      { value: "−48%", label: "time to first career path (P50)" },
-      { value: "−26%", label: "AI cost per session" },
-      { value: "20 / 21", label: "evals still passing after the speed-up" },
+      { value: "−48%", label: "time to the first career path" },
+      { value: "4–7×", label: "cheaper after the model switch" },
+      { value: "24 / 24", label: "evals passing, up from 19 / 24" },
     ],
     images: [
       {
+        src: "/lab/hachi-home.jpg",
+        alt: "Hachi's homepage: “See where your experience can take you”, with buttons to find career paths or review a résumé, and a diagram branching from “You” to the safest step, the move to aim for and the biggest stretch.",
+        width: 1600,
+        height: 784,
+      },
+      {
+        src: "/lab/hachi-demo.jpg",
+        alt: "Hachi's homepage demo on a fictional Bengaluru fintech profile, a Senior Analyst in revenue operations: three directions, the chosen one paying ₹25–38 LPA with a “matches the evidence” check, and a 14-week plan split into build, practise and apply.",
+        width: 1600,
+        height: 1222,
+      },
+      {
+        src: "/lab/hachi-plan.jpg",
+        alt: "Hachi's plan for a chosen Senior Product Analyst direction: 3–4 months, 14 weeks at 4–6 hours a week, indicative pay ₹22–36 LPA, a progress bar and why the path fits.",
+        width: 1440,
+        height: 900,
+      },
+      {
         src: "/lab/hachi-paths.jpg",
-        alt: "Hachi showing three career paths for a sample profile: conservative, realistic and ambitious, each with a salary range and a 'why this fits' link.",
-        width: 1600,
-        height: 905,
+        alt: "Three career directions side by side (safest step, aim here, biggest stretch), each with why it fits, skills already held, skills needed, time, indicative pay in ₹ LPA and an honest check that flags the stretch as a reach.",
+        width: 960,
+        height: 1150,
       },
       {
-        src: "/lab/hachi-roadmap.jpg",
-        alt: "Hachi's twelve-week plan for a chosen path, phased into skills, a project, proof and applying.",
-        width: 1600,
-        height: 895,
-      },
-      {
-        src: "/lab/hachi-trust.jpg",
-        alt: "Hachi's 'why trust it' panel: evidence-based, no invented numbers, it won't guess, inspectable.",
-        width: 1600,
-        height: 1141,
+        src: "/lab/hachi-review.jpg",
+        alt: "Hachi's line-by-line résumé review: an original bullet, the suggested rewrite with Hachi's words underlined, and a blank like [what changed as a result, and by how much] where a number is missing.",
+        width: 790,
+        height: 900,
       },
     ],
     features: [
       {
-        title: "Five ways in",
-        body: "Upload a PDF or a LinkedIn export, paste text, answer a short adaptive Q&A with no résumé at all, or run on a sample profile.",
+        title: "Four ways to start",
+        body: "Upload a PDF (a LinkedIn “Save to PDF” export works), paste text, build a profile in a short adaptive chat with no résumé, or use a fictional sample.",
       },
       {
-        title: "It won’t recommend too early",
-        body: "No paths until the conversation has produced a concrete skill and a real sense of direction. That gate is checked in code, not left to the model’s own judgement.",
+        title: "Three directions per deck",
+        body: "The safest step, the one to aim for, and the biggest stretch. Each cites a real fact from the résumé and has an indicative salary range calibrated to the market.",
       },
       {
-        title: "Three traceable paths",
-        body: "Each path cites something specific the candidate said or did, with a market-calibrated salary range, upskills, a first move, and an honest ambition check.",
-      },
-      {
-        title: "Decline and refine",
-        body: "Turn a set of paths down and get a fresh, non-overlapping set. After two declines it stops reshuffling and asks what you would change.",
+        title: "An honest ambition check",
+        body: "Every direction says plainly when a target is a reach for the evidence, instead of making every option sound equally within grasp.",
       },
       {
         title: "A week-by-week plan",
-        body: "Lock a path in and get a phased roadmap pitched at your actual skill level for that path. The session stays open for follow-ups.",
+        body: "A phased roadmap (learn → build → practise → apply), sized to the person’s starting point for the direction they pick.",
       },
       {
-        title: "Résumé review at your bar",
-        body: "The same bullet is fine from a student and a miss from someone eight years in, so it works out your stage, shows its reasoning, and lets you override it.",
+        title: "Résumé review",
+        body: "Line by line, or checked against a job posting. It never invents achievements: a missing number becomes a blank like [X%] to fill in.",
+      },
+      {
+        title: "Private by default",
+        body: "No account, no third-party trackers, and the plan is stored in the user’s own browser.",
       },
     ],
     flow: {
-      title: "Seven stages, tracked explicitly",
+      title: "Five stages, tracked explicitly",
       intro:
-        "The session always knows which stage it is in, instead of guessing intent from the chat. Two stages are detours that only some sessions take.",
+        "An explicit session state machine: it always knows which stage it is in, instead of guessing intent from the chat. The gates before a recommendation are checked in code.",
       stages: [
-        { name: "Profile", note: "Build a profile from a résumé, a paste or guided questions." },
-        { name: "Understand", note: "Adaptive questions; nothing already answered is asked again." },
-        { name: "Country", note: "Asked once if the résumé spans markets, so salaries calibrate.", optional: true },
-        { name: "Recommend", note: "Three paths, only once the gates in code pass." },
-        { name: "Preferences", note: "After two declined sets, ask what to change.", optional: true },
-        { name: "Roadmap", note: "A phased, week-by-week plan for the chosen path." },
-        { name: "Close", note: "A wrap-up that names the pattern, even across rejected paths." },
+        { name: "Profile", note: "Built from a résumé, a paste, a short chat or the sample." },
+        { name: "Understand", note: "Adaptive questions about where the person wants to go." },
+        { name: "Recommend", note: "Three directions, only once the gates in code pass." },
+        { name: "Roadmap", note: "A phased, week-by-week plan for the chosen direction." },
+        { name: "Close", note: "The session ends; the plan stays in the browser." },
       ],
     },
     results: {
-      title: "The latency pass",
+      title: "The model migration",
       intro:
-        "Same harness, same six sessions, before and after. The goal was speed without losing quality, so the eval pass rate is in the table too.",
+        "When gpt-5-nano and gpt-5-mini were retired in December 2026, the replacements were benchmarked before the switch: frozen legacy outputs, a recalibrated judge, blind pairwise comparisons and three held-out sets.",
       rows: [
-        { measure: "Résumé upload → first path card (P50)", before: "109.8s", result: "56.8s", status: "better" },
-        { measure: "Résumé upload → first path card (P95)", before: "142.1s", result: "65.4s", status: "better" },
-        { measure: "Chat, time to first token (P50)", before: "7.1s", result: "2.8s", status: "better" },
-        { measure: "Path chosen → roadmap shown (P50)", before: "34.0s", result: "30.6s", status: "better" },
-        { measure: "AI cost per session (P50)", before: "$0.0243", result: "$0.0179", status: "better" },
-        { measure: "Path generation (P95)", before: "37.1s", result: "39.2s", status: "worse" },
-        { measure: "Eval pass rate", before: "20 / 21", result: "20 / 21", status: "measured" },
+        { measure: "Eval checks passing (of 24)", before: "19 / 24", result: "24 / 24", status: "better" },
+        { measure: "Speed after the switch to gpt-6-luna", result: "About 2× faster", status: "better" },
+        { measure: "Cost after the switch to gpt-6-luna", result: "4–7× cheaper", status: "better" },
+        { measure: "Time to the first career path (earlier latency pass)", result: "−48%", status: "better" },
+        { measure: "Quality through the latency pass", result: "Unchanged", status: "measured" },
+        { measure: "Automated tests (Vitest)", result: "555", status: "measured" },
       ],
-      footnote: "From evals/baselines/latency-after.md in the repository.",
+      footnote:
+        "The eval harness has 24 checks: deterministic invariants plus an LLM judge, with a free snapshot mode for CI.",
     },
     decisions: [
       {
-        title: "The landing page is the product",
-        body: "There is no separate /coach route. Splitting them meant anyone who started a session lost the page explaining what was about to happen, so the two now share one URL and the fold still arrives as server-rendered HTML.",
+        title: "Benchmark before you migrate",
+        body: "When the old models were retired, the replacement wasn’t picked on reputation. Legacy outputs were frozen as the baseline, the judge was recalibrated, and candidates were compared blind, pairwise, on three held-out sets before gpt-6-luna went in.",
       },
       {
-        title: "A strong résumé is allowed to come back quiet",
-        body: "A tool that always finds ten problems is decorative, not thorough. A harsher bar for senior résumés means more things count if they’re wrong, not that something must be found.",
+        title: "Show it streaming, but only once it’s checked",
+        body: "Each path, plan phase and review finding appears as soon as it has been validated, so the page feels fast, and nothing unchecked is ever shown.",
       },
       {
-        title: "Links are chosen, not generated",
-        body: "A model asked for a URL will confidently produce one that never existed. Hachi picks from a hard-coded registry by id, and a CI check fails if any link in it dies.",
+        title: "Built for India first",
+        body: "The demo is a Bengaluru fintech profile, salaries are in ₹ LPA, and job-search steps point to LinkedIn, Naukri and iimjobs. Other markets get salaries calibrated to where the person is.",
       },
       {
         title: "Every cost has a ceiling",
-        body: "It’s a public demo that spends real money, so it has rate limits per IP, a daily dollar budget and two invisible bot checks. They fail closed on bots and open when a provider is down.",
+        body: "It’s a public demo that spends real money, so it has per-IP rate limits, a global daily spend cap, invisible bot checks and per-session ceilings.",
       },
       {
         title: "Measurement without a third-party pixel",
-        body: "The privacy page promises no trackers, so the funnel is logged first-party, one line per step, with no résumé text and no message content.",
+        body: "The privacy promise is no trackers, so analytics are first-party, with no third-party pixel and no personal data.",
       },
     ],
     limits: [
-      "The landing-page personas are structured assumptions, not research; the first public post is the test.",
-      "Per-session caps can be rotated by a determined user. The per-IP limits and the daily budget are what actually bound abuse.",
-      "Path generation got slightly slower at P95 in the latency pass, while everything else got faster.",
+      "Per-session ceilings key off a session id the client supplies, so a determined user can rotate them. The per-IP limits and the daily spend cap are what actually bound abuse.",
+      "If the rate-limit store is unreachable, the limits and the daily budget are off until it recovers. It fails open so an outage elsewhere doesn’t take the app down.",
+      "Salary ranges are indicative, calibrated to the market named, not a figure anyone has been offered.",
     ],
   },
   {
